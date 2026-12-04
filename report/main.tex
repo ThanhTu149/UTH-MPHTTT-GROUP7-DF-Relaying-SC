@@ -1,0 +1,292 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{unicode-math}
+\setmainfont{Times New Roman}
+\setmathfont{Cambria Math}[Scale=MatchLowercase]
+\setmathfont{Times New Roman}[range=up/{num,latin,Latin}]
+\setmathfont{Times New Roman Italic}[range=it/{latin,Latin}]
+\setmathfont{Times New Roman Bold}[range=bfup/{num,latin,Latin}]
+\usepackage[a4paper,top=24mm,bottom=24mm,left=25mm,right=22mm,headheight=16pt,headsep=10pt,footskip=30pt]{geometry}
+\usepackage{graphicx,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\graphicspath{{../results/figures/}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\raggedbottom
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\operatorname{Pr}}
+\newcommand{\hd}{d_{\mathrm{H}}}
+\newcommand{\Lap}{\mathcal{L}}
+\newcommand{\erfc}{\operatorname{erfc}}
+\newcommand{\gb}{\bar{\gamma}}
+
+\newcommand{\figfull}[3]{%
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.88\linewidth,height=.38\textheight,keepaspectratio]{#1.pdf}
+\caption{#2}\label{#3}
+\end{figure}}
+
+\newcommand{\figwide}[3]{%
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=.36\textheight,keepaspectratio]{#1.pdf}
+\caption{#2}\label{#3}
+\end{figure}}
+
+\makeatletter
+\def\ps@reportstyle{%
+  \def\@oddhead{%
+    \vbox{\offinterlineskip
+      \hbox to \textwidth{\footnotesize\itshape Báo cáo Đồ án cuối kỳ --- Mô phỏng Hệ thống Truyền thông\hfill Nhóm 7 --- UTH}%
+      \vskip 3pt
+      \hbox to \textwidth{\leaders\hrule height 0.4pt\hfill}%
+    }%
+  }%
+  \def\@evenhead{\@oddhead}%
+  \def\@oddfoot{%
+    \vbox{\offinterlineskip
+      \hbox to \textwidth{\leaders\hrule height 0.4pt\hfill}%
+      \vskip 5pt
+      \hbox to \textwidth{\footnotesize Tái hiện \& mở rộng IEEE 6388392 (Bao \& Kong, 2009) bằng MATLAB R2026b\hfill Trang \thepage}%
+    }%
+  }%
+  \def\@evenfoot{\@oddfoot}%
+}
+\makeatother
+\pagestyle{reportstyle}
+
+\begin{document}
+
+% ========================== TRANG BÌA ==========================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=1.6pt]
+    ($(current page.north west)+(16mm,-16mm)$) rectangle
+    ($(current page.south east)+(-16mm,16mm)$);
+  \draw[line width=0.5pt]
+    ($(current page.north west)+(18.5mm,-18.5mm)$) rectangle
+    ($(current page.south east)+(-18.5mm,18.5mm)$);
+\end{tikzpicture}
+\centering
+\vspace*{5mm}
+{\large\bfseries TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI TP. HỒ CHÍ MINH\par}
+{\normalsize\bfseries VIỆN ĐÀO TẠO CHẤT LƯỢNG CAO\par}
+\vspace{3mm}
+\rule{0.44\textwidth}{0.6pt}\par
+\vspace{9mm}
+{\large HỌC PHẦN: MÔ PHỎNG HỆ THỐNG TRUYỀN THÔNG\par}
+{\normalsize MÃ HỌC PHẦN: 012012500803\par}
+\vspace{10mm}
+{\Large\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+\vspace{6mm}
+{\LARGE\bfseries\linespread{1.22}\selectfont Biểu thức dạng đóng chính xác\\
+cho tỷ lệ lỗi bit của hệ thống chuyển tiếp\\
+Decode-and-Forward dùng kết hợp chọn lọc\\
+trên kênh fading Rayleigh\par}
+\vspace{5mm}
+{\normalsize\itshape (An Exact Closed-Form Expression for Bit Error Rate of Decode-and-Forward\\
+Relaying Using Selection Combining over Rayleigh Fading Channels)\\[2pt]
+Tái hiện, hiệu chỉnh, phân tích độ ổn định số và mở rộng bài báo Bao \& Kong (JCN 2009)\\
+DOI: 10.1109/JCN.2009.6388392 --- bằng MATLAB R2026b\par}
+\vspace{10mm}
+{\large\bfseries Giảng viên hướng dẫn: Võ Tấn Sang\par}
+\vspace{7mm}
+{\large\bfseries Sinh viên thực hiện --- Nhóm 7\par}
+\vspace{3mm}
+\begin{tabular}{clcc}
+\toprule
+STT & Họ và tên & MSSV & Mức độ hoàn thành \\
+\midrule
+1 & Trần Phú Thiên & 051206005184 & 100/100 \\
+2 & Lê Thanh Tú & 049206004778 & 100/100 \\
+3 & Nguyễn Đình Minh Nhựt & 075206016135 & 100/100 \\
+4 & \textbf{Lê Thị Thương (Nhóm trưởng)} & \textbf{051306014319} & 100/100 \\
+5 & Bùi Đình Bảo & 066206006907 & 100/100 \\
+\bottomrule
+\end{tabular}
+\vfill
+{\large TP. Hồ Chí Minh, tháng 12 năm 2026\par}
+\vspace*{3mm}
+\end{titlepage}
+
+% ========================== FRONTMATTER ==========================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\section*{Bảng phân công công việc}
+\addcontentsline{toc}{section}{Bảng phân công công việc}
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}clcp{5.8cm}c@{}}
+\toprule
+STT & Họ và tên & MSSV & Nhiệm vụ phụ trách & Đóng góp \\
+\midrule
+1 & Trần Phú Thiên & 051206005184 & Cơ sở lý thuyết (Chương 1); dẫn xuất $M$-QAM và Hiệu chỉnh \#1 (Mục 3.6); tái hiện Fig.~3; đánh giá MAPE và phân tích độ lệch lý thuyết--MC. & 20\% \\
+\addlinespace[3pt]
+2 & Lê Thanh Tú & 049206004778 & Thiết kế lõi giải tích tích CDF $O(N)$ và Laplace MRC (Mục 3.3); kiểm chứng cỡ mẫu cố định Mở rộng 3 (Mục 6.3); đối chứng gain Fig.~6 và đuôi 40 dB (Chương 7); bản IEEE song ngữ. & 20\% \\
+\addlinespace[3pt]
+3 & Nguyễn Đình Minh Nhựt & 075206016135 & Các tích phân $I_1$--$I_4$ và chứng minh bổ sung $\varphi>\pi/2$ (Mục 3.4); $M$-PSK và Hiệu chỉnh \#2 (Mục 3.7); tái hiện Fig.~4; tài liệu tham khảo và slide bảo vệ. & 20\% \\
+\addlinespace[3pt]
+4 & \textbf{Lê Thị Thương} (Nhóm trưởng) & 051306014319 & Điều phối nhóm; khung xác suất toàn phần và $M$-PAM (Mục 3.1--3.2, 3.5, 3.8); tái hiện Figs.~2, 5; Mở rộng 1--2 (Mục 6.1--6.2); tổng hợp báo cáo chính. & 20\% \\
+\addlinespace[3pt]
+5 & Bùi Đình Bảo & 066206006907 & Mô hình hệ thống (Chương 2); thiết kế mô phỏng Monte Carlo vector hóa (Chương 4); tái hiện Figs.~6--7; Mở rộng 4 vị trí đặt relay (Mục 6.4); chạy kiểm thử toàn bộ mã MATLAB. & 20\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+Báo cáo này tái hiện, hiệu chỉnh, đánh giá độ ổn định số học và mở rộng bài báo của Võ Nguyễn Quốc Bảo và Hyung Yun Kong \cite{bao} về biểu thức dạng đóng chính xác của tỷ lệ lỗi bit (BER) cho hệ thống chuyển tiếp giải mã--chuyển tiếp (DF) có chọn lọc gồm $N$ relay, sử dụng kết hợp chọn lọc (SC) tại đích trên kênh fading Rayleigh phẳng, chậm, độc lập (xét cả hai trường hợp i.i.d. và i.n.d.) cho ba họ điều chế $M$-PAM, $M$-QAM vuông và $M$-PSK mã Gray.
+
+Về lý thuyết, nhóm chứng minh lại từng bước toàn bộ hệ phương trình (1)--(28) và năm phụ lục của bài báo gốc, đồng thời đề xuất phương pháp tính tích phân theo hàm phân bố tích lũy dạng tích $F_{\rm SC}(z)$ kết hợp biến đổi Laplace và hàm \texttt{expm1} với độ phức tạp $O(N)$ (thay vì duyệt $O(3^N)$ số hạng đan dấu). Quá trình đối chiếu và kiểm thử số phát hiện và hiệu chỉnh \textbf{ba vấn đề trong bản in gốc}: (i) lỗi chỉ số $V_u, V_v$ thay cho $V_{l_1}, V_{l_2}$ trong (16), (17), (27); (ii) lỗi in $\cos\theta_L^u$ thay cho $\sin\theta_L^u$ trong (24b) làm tổng xác suất các miền pha khác 1 và có thể âm; và (iii) phép chứng minh tích phân $I_4$ ở Phụ lục~V chỉ hợp lệ khi $\varphi\le\pi/2$ trong khi (19) cần $\varphi=(M-1)\pi/M>\pi/2$ (nhóm bổ sung chứng minh đầy đủ trên $(0,\pi)$).
+
+Toàn bộ chương trình giải tích, mô phỏng Monte Carlo băng gốc độc lập và kiểm thử tự động được cài đặt bằng MATLAB R2026b cơ bản (không dùng toolbox), tái hiện chính xác cả sáu hình kết quả (Figs.~2--7) với độ lệch được lượng hóa đầy đủ. Bên cạnh đó, nhóm thực hiện \textbf{bốn thí nghiệm mở rộng} và \textbf{hai phép đối chứng độ nhạy--số học}: (1) lập bản đồ số relay tối ưu $N^\star$ theo SNR và điều chế cùng các điểm cắt chính xác; (2) mở rộng sang phát hiện lỗi CRC theo khung $L$ ký hiệu kèm cả công thức bán giải tích và kiểm chứng Monte Carlo; (3) lượng hóa và khắc phục sai lệch hệ thống 2--6\% của công thức (1) do bỏ qua tương quan theo ký hiệu phát chung bằng công thức điều kiện hóa theo $x$ và đối chứng cỡ mẫu cố định 5 triệu ký hiệu với sai số chuẩn theo khung; (4) tối ưu vị trí đặt relay $d\in(0,1)$ theo mô hình suy hao khoảng cách $d^{-\alpha}$, dẫn ra nghiệm tiệm cận dạng đóng chỉ ra relay nên đặt gần đích hơn nguồn ($d^*\in[0{,}59;\,0{,}81]$) và liên kết trực tiếp với Mở rộng~3; (5) tách phần dịch ngang $+6{,}99$ dB do mức gain tổng ra khỏi hiệu ứng không đồng nhất ở Fig.~6; và (6) kiểm chứng bậc phân tập $N+1$ và triệt tiêu số học ở đuôi SNR 40 dB.
+
+\textbf{Từ khóa:} chuyển tiếp giải mã--chuyển tiếp, kết hợp chọn lọc, kết hợp tỷ số cực đại, fading Rayleigh, tỷ lệ lỗi bit, $M$-PAM, $M$-QAM, $M$-PSK, biến đổi Laplace, Monte Carlo.
+
+\clearpage
+\tableofcontents
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Danh mục hình}
+\listoffigures
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Danh mục bảng}
+\listoftables
+
+\clearpage
+\section*{Danh mục chữ viết tắt và ký hiệu}
+\addcontentsline{toc}{section}{Danh mục chữ viết tắt và ký hiệu}
+
+\subsection*{Chữ viết tắt}
+\begin{tabular}{@{}p{2.6cm}p{12.8cm}@{}}
+\toprule
+Viết tắt & Nghĩa đầy đủ \\
+\midrule
+AF / DF & Khuếch đại--chuyển tiếp (Amplify-and-Forward) / Giải mã--chuyển tiếp (Decode-and-Forward) \\
+AWGN & Nhiễu Gauss trắng cộng tính (Additive White Gaussian Noise) \\
+BER / SER & Tỷ lệ lỗi bit (Bit Error Rate) / Tỷ lệ lỗi ký hiệu (Symbol Error Rate) \\
+CDF / pdf & Hàm phân bố tích lũy (Cumulative Distribution Function) / Hàm mật độ xác suất \\
+CRC & Mã kiểm tra dư vòng (Cyclic Redundancy Check) \\
+CSI & Thông tin trạng thái kênh (Channel State Information) \\
+i.i.d. / i.n.d. & Độc lập cùng phân bố / Độc lập không cùng phân bố \\
+MAPE & Sai số phần trăm tuyệt đối trung bình (Mean Absolute Percentage Error) \\
+MC / SE & Mô phỏng Monte Carlo / Sai số chuẩn (Standard Error) \\
+MGF & Hàm sinh mô-men (Moment Generating Function) \\
+SC / MRC & Kết hợp chọn lọc (Selection Combining) / Kết hợp tỷ số cực đại (Maximal Ratio Combining) \\
+SNR / TDMA & Tỷ số tín hiệu trên nhiễu / Đa truy nhập phân chia theo thời gian \\
+\bottomrule
+\end{tabular}
+
+\subsection*{Ký hiệu toán học chính}
+\begin{tabular}{@{}p{2.8cm}p{12.6cm}@{}}
+\toprule
+Ký hiệu & Ý nghĩa \\
+\midrule
+$S,\; D,\; R_i$ & Nút nguồn, nút đích và relay thứ $i$ ($i=1,\dots,N$) \\
+$\alpha_0,\; \alpha_{1,i},\; \alpha_{2,i}$ & Độ lợi công suất kênh tức thời $|h_{SD}|^2,\; |h_{SR_i}|^2,\; |h_{R_iD}|^2$ (phân bố mũ) \\
+$\lambda_0,\; \lambda_{1,i},\; \lambda_{2,i}$ & Giá trị trung bình của $\alpha_0,\; \alpha_{1,i},\; \alpha_{2,i}$ \\
+$\rho_{\rm DT},\; \rho$ & Tổng SNR phát trên bit và phần chia đều mỗi nút $\rho=\rho_{\rm DT}/(N+1)$ \\
+$M,\; k,\; N_0$ & Bậc điều chế, $k=\log_2 M$ bit/ký hiệu, mật độ nhiễu $N_0=1/(k\rho)$ \\
+$C_D,\; C'_D$ & Tập relay giải mã đúng; tập nhánh tại đích $C'_D=\{S\}\cup C_D$, $K=|C'_D|$ \\
+$\gamma_k,\; \mu_k$ (hay $\gb_k$) & SNR tức thời trên bit của nhánh $k$ và giá trị trung bình $\mu_k=\rho\lambda_k$ \\
+$\Gamma_J$ (hay $\alpha_J$) & Tổng nghịch đảo SNR trung bình trên tập con $J$: $\sum_{l\in J}\mu_l^{-1}$ \\
+$S_i,\; S_i(x),\; F_i$ & SER trung bình, SER theo ký hiệu $x$, và FER khung $L$ ký hiệu chặng $S\to R_i$ \\
+$F_{\rm SC}(z),\; \Lap(s)$ & Hàm phân bố tích lũy đầu ra SC và biến đổi Laplace $\E[e^{-s\gamma}]$ \\
+$B_D(C_D),\; \overline P_b$ & BER trung bình có điều kiện tại đích và BER trung bình đầu cuối \\
+$Q(\cdot),\; \erfc(\cdot)$ & Hàm $Q$ Gauss và hàm sai số bù: $Q(x)=\tfrac12\erfc(x/\sqrt2)$ \\
+$I_1,\dots,I_4$ & Các tích phân phụ trợ tại Phụ lục II--V của bài báo gốc \cite{bao} \\
+$\hd(b_x,b_y),\; e_u$ & Khoảng cách Hamming giữa hai nhãn Gray; số bit sai ở miền pha $\Theta_u$ \\
+\bottomrule
+\end{tabular}
+
+\clearpage
+% ========================== NỘI DUNG CHÍNH ==========================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/intro_theory}
+\clearpage
+\input{chapters/model}
+\clearpage
+\input{chapters/ber}
+\clearpage
+\input{chapters/simulation}
+\clearpage
+\input{chapters/results}
+\clearpage
+\input{chapters/extensions}
+\clearpage
+\input{chapters/diagnostics}
+\clearpage
+\input{chapters/conclusion}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\begingroup\small\raggedright
+\input{references}
+\endgroup
+
+\clearpage
+\appendix
+\section{Bảng kết quả kiểm thử tự động (\texttt{check\_project.m})}
+\label{app:tests}
+Toàn bộ các kiểm thử dưới đây được chạy trực tiếp bằng \texttt{check\_project} trên MATLAB R2026b; mọi số liệu được mã nguồn xuất trực tiếp ra file \texttt{report/tables/tests\_full\_vi.tex} không qua nhập tay.
+
+\begin{center}
+\footnotesize
+\input{tables/tests_full_vi}
+\end{center}
+
+\clearpage
+\section{Hướng dẫn tái lập và cấu trúc mã nguồn MATLAB}
+\label{app:code}
+\subsection*{B.1. Quy trình chạy trên MATLAB R2026b (không cần Toolbox)}
+Từ thư mục gốc của dự án trong MATLAB:
+\begin{verbatim}
+>> addpath('matlab', 'tests');
+>> check_project              % Chạy toàn bộ bộ kiểm thử tự động (~25 giây)
+>> run_all('quick')           % Chạy nhanh lưới thưa để xác nhận cài đặt
+>> run_all('full')            % Tái lập toàn bộ Figs. 2-7 & Mở rộng 1-4
+>> build_all_derived          % Cập nhật bảng LaTeX và hình vector từ CSV
+\end{verbatim}
+Để dựng lại hình từ dữ liệu CSV đã lưu mà không chạy lại Monte Carlo: \texttt{run\_all('plot')}.
+
+\subsection*{B.2. Ánh xạ các tệp mã nguồn và công thức tương ứng}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}p{5.7cm}p{6.6cm}p{2.7cm}@{}}
+\toprule
+Tệp mã nguồn & Chức năng chính & Công thức / Mục \\
+\midrule
+\texttt{matlab/constellation.m} & Tạo chòm sao chuẩn hóa $E_s=1$, nhãn Gray phản xạ và ma trận Hamming & Chương 1, 2 \\
+\texttt{matlab/detect.m} & Bộ giải điều chế khoảng cách nhỏ nhất (ML) cho PAM, QAM vuông, PSK & Chương 4 \\
+\texttt{matlab/gauss\_legendre.m} & Nút và trọng số cầu phương Gauss--Legendre qua thuật toán Golub--Welsch & Mục 3.3 \\
+\texttt{matlab/rayleigh\_df\_ber.m} & Bộ tính giải tích thống nhất: tích CDF $O(N)$ (\texttt{expm1}), khai triển đóng $O(2^N)$, Laplace MRC, mô hình ký hiệu chung (\texttt{"symbol"}) và CRC theo khung (\texttt{frameLength}) & Mục 3.1--3.8, 6.2--6.3 \\
+\texttt{matlab/rayleigh\_df\_mc.m} & Mô phỏng Monte Carlo băng gốc vector hóa (SC/MRC, $L=1$ và $L>1$, tính $\widehat{\mathrm{SE}}$ theo khung) & Chương 4 \\
+\texttt{matlab/paper\_formulas\_audit.m} & Cài đặt tường minh các phương trình (1)--(28), $I_1$--$I_4$ ($\varphi>\pi/2$), kiểm chứng định lượng Bẫy \#1, \#2 và đối chiếu với bộ giải $O(N)$ & Mục 3.4--3.7 \\
+\texttt{matlab/experiment\_scenarios.m} & Cấu hình tham số chuẩn của Figs.~2--7 (bao gồm vector seed cố định Fig.~7) & Chương 5 \\
+\texttt{matlab/model\_audit.m} & Thí nghiệm cỡ mẫu cố định 5 triệu ký hiệu tách thiên lệch công thức (1) bằng $\pm 1{,}96\,\mathrm{SE}$ & Mục 6.3 \\
+\texttt{matlab/relay\_placement.m} & Mở rộng 4: vị trí tối ưu $d^*$, công thức tiệm cận, kiểm chứng MC và liên kết Mở rộng 3 & Mục 6.4 \\
+\texttt{matlab/reproduction\_diagnostics.m} & Đối chứng Fig.~6 cùng trung bình gain $=1$ và kiểm tra độ dốc / triệt tiêu số học 40 dB & Chương 7 \\
+\texttt{matlab/export\_results\_figure.m} & Xuất hình vector PDF và ảnh PNG độ phân giải 300 dpi cho toàn bộ thí nghiệm & Chương 5--7 \\
+\texttt{matlab/build\_all\_derived.m} & Chạy kiểm thử, tính bảng mở rộng, vẽ lại hình và tự sinh toàn bộ bảng LaTeX & Phụ lục A \\
+\texttt{run\_all.m}, \texttt{tests/check\_project.m} & Kịch bản điều phối chính và bộ kiểm thử tự động đầu--cuối & Chương 4, Phụ lục A \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

@@ -1,0 +1,79 @@
+\section{GIỚI THIỆU}
+\IEEEPARstart{M}{ột} liên kết không dây đơn lẻ dễ chịu fading sâu ngay cả khi công suất phát danh định không đổi. Các nút chuyển tiếp (relay) phân tán tạo thành mảng ăng-ten ảo, giúp đích nhận được nhiều bản sao suy hao độc lập \cite{laneman,nosratinia}. Trong các giao thức hợp tác, chuyển tiếp giải mã rồi chuyển tiếp có chọn lọc (Selective DF) tránh được khuếch đại nhiễu của AF và khắc phục lan truyền lỗi của DF cố định \cite{laneman}. Ở phía thu, kết hợp tỷ số cực đại (MRC) đạt hiệu năng tối ưu nhưng đòi hỏi ước lượng chính xác biên độ và pha trên toàn bộ nhánh, có thể đưa thêm nhiễu khi các nhánh SNR thấp bị ước lượng kém \cite{kuhn}. Do đó, kết hợp chọn nhánh (SC) là phương án giảm độ phức tạp phần cứng phù hợp mạng cảm biến không dây \cite{bao,hu}.
+
+Các nghiên cứu trước đã dẫn xuất xác suất ngắt và BER cho mạng DF đa relay dùng MRC trên kênh Rayleigh không đồng nhất (i.n.d.) \cite{lee,beaulieu}, cùng xác suất ngắt cho DF dùng SC \cite{hu}. Bao và Kong \cite{bao} mở rộng bằng biểu thức BER dạng đóng cho mạng DF--SC với số relay $N$ bất kỳ và ba họ điều chế $M$-PAM, $M$-QAM, $M$-PSK trên cả kênh i.n.d. và i.i.d., rồi so sánh với MRC \cite{lee}. Tuy nhiên, trong mô hình giữ cố định tổng ngân sách SNR phát trên toàn mạng, tăng số relay đồng thời làm giảm công suất mỗi nút phát, dẫn tới đánh đổi rõ rệt giữa độ lợi phân tập và độ tin cậy chặng nguồn--relay.
+
+Bài viết tập trung vào ba câu hỏi kỹ thuật. Thứ nhất, các bước từ xác suất giải mã ở relay đến BER tại đích cần được triển khai số học như thế nào để tránh triệt tiêu dấu phẩy động ở vùng SNR cao? Thứ hai, các xu hướng trong Figs.~2--7 của \cite{bao} có được xác nhận khi mô phỏng băng gốc đầy đủ bằng MATLAB R2026b với seed và tiêu chí dừng tường minh hay không, và cần hiệu chỉnh những sai khác ký hiệu nào từ bản in gốc? Thứ ba, sai khác giữa giả thiết lấy trung bình SER trước khi lập tập relay với mô hình phát cùng một ký hiệu $X$ tới mọi relay có thể tách khỏi sai số lấy mẫu Monte Carlo bằng cách nào?
+
+Mã MATLAB tổ chức theo từng mô-đun độc lập cho chòm sao, kênh, bộ kết hợp, giải tích và kịch bản thí nghiệm. Dữ liệu từng điểm được lưu kèm số lỗi thực tế và sai số chuẩn để bảo đảm tính tái lập hoàn toàn. Toàn bộ bài viết đánh giá BER trung bình trên mỗi bit nguồn và chưa quy đổi sang thông lượng hiệu dụng theo số khe TDMA.
+
+\section{MÔ HÌNH MẠNG VÀ CHUẨN HÓA}
+\subsection{Kênh truyền và thời gian}
+Mạng có một nguồn \(S\), một đích \(D\) và \(N\) relay \(R_i\). Trong khe 1, mọi relay và đích nhận cùng ký hiệu \(X\). Relay có khe riêng và chỉ phát lại nếu giải mã đúng. Đặt \(C\) là tập relay hoạt động, \(D_C=\{0\}\cup C\), với \(0\) là nhánh trực tiếp. Khi \(C=\emptyset\), đích giữ nhánh trực tiếp. Hình~\ref{p:system} biểu diễn thứ tự phát giữa các nút.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=7mm,
+  s/.style={draw,rounded corners=2pt,minimum width=13mm,minimum height=6mm}]
+\node[s] (a) {\(S\)};
+\node[s,right=of a] (b) {\(R_i\)};
+\node[s,right=of b] (c) {\(D\)};
+\draw[->] (a)--node[above]{\scriptsize 1}(b);
+\draw[->] (b)--node[above]{\scriptsize \(i+1\)}(c);
+\draw[->] (a.south) to[bend right=27] node[below]{\scriptsize 1}(c.south);
+\end{tikzpicture}
+\caption{Mô hình truyền. Nhãn mũi tên chỉ khe thời gian.}
+\label{p:system}
+\end{figure}
+
+Hệ số \(h\) của từng liên kết có phân bố \(\mathcal{CN}(0,\lambda)\) độc lập. \(g=|h|^2\) mang phân bố mũ, trung bình \(\lambda\). Ba nhóm trung bình ký hiệu \(\lambda_0\) cho nhánh trực tiếp, \(\lambda_{1i}\) cho chặng đầu và \(\lambda_{2i}\) cho chặng hai. Mô hình i.i.d. là trường hợp tất cả các \(\lambda\) bằng nhau. Khi độ lợi trung bình khác nhau nhưng fading độc lập, các nhánh có phân bố i.n.d.
+
+Tổng SNR phát trên bit nguồn là \(\rho_{\rm DT}\). Với phân bổ đều,
+\begin{equation}
+ \rho=\frac{\rho_{\rm DT}}{N+1},\qquad
+ \gamma=\rho g,\qquad \mu=\rho\lambda .
+ \label{p:snr}
+\end{equation}
+\(\rho\) dùng để sinh nhiễu tại từng nút nhận. Khi relay không phát, phần ngân sách danh định của nó vẫn không được chuyển sang nút khác. \(N=0\) cho chuẩn truyền thẳng \(\rho=\rho_{\rm DT}\). Tại cùng giá trị trên trục hoành, những điểm có \(N\) khác nhau vẫn dùng cùng ngân sách SNR tổng.
+
+\subsection{Tín hiệu băng gốc và kết hợp}
+Với \(k=\log_2 M\), chòm sao được chuẩn hóa \(\E|X|^2=1\), nên \(N_0=1/(k\rho)\). Quan sát \(Y=hX+W\), \(W\sim\mathcal{CN}(0,N_0)\), có thể quay về \(Z=\sqrt g X+W'\) nhờ CSI thu lý tưởng. Do nhiễu đối xứng tròn, \(W'\) có luật như \(W\). Với PAM, lấy phần thực. Mỗi chiều thực vẫn có phương sai \(N_0/2\), kể cả khi chỉ sinh nhiễu một chiều.
+
+SC chọn nhánh \(j^\star\) có \(g_j\) lớn nhất trong \(D_C\), tương đương với chọn SNR lớn nhất vì các công suất bằng nhau. Đích dùng \(Z_{j^\star}/\sqrt{g_{j^\star}}\) để quyết định. MRC lấy \(\sum_{j\in D_C}\sqrt{g_j}Z_j/\sum_{j\in D_C}g_j\). Tử số của thành phần nhiễu có phương sai \((N_0/2)\sum g_j\) trên mỗi chiều thực.
+\begin{equation}
+ \gamma_{\rm SC}=\max_{j\in D_C}\gamma_j,\qquad
+ \gamma_{\rm MRC}=\sum_{j\in D_C}\gamma_j .
+ \label{p:combined}
+\end{equation}
+Phép so sánh giữa hai bộ kết hợp giữ tập relay và các thống kê độ lợi giống nhau. SC chỉ đưa một bản sao vào bộ quyết định. MRC đưa tất cả bản sao hợp lệ vào phép cộng có trọng số.
+
+\subsection{Nhãn, năng lượng và chỉ tiêu lỗi}
+Với PAM, các biên độ cách đều \(2\sqrt{3/(M^2-1)}\). QAM vuông dùng \(L=\sqrt M\) mức mỗi chiều, với khoảng cách \(2\sqrt{3/[2(M-1)]}\). PSK có độ lớn một và góc cách đều \(2\pi/M\). Các giá trị này thu từ trung bình \(M^{-1}\sum(2j-M+1)^2=(M^2-1)/3\) đối với PAM. QAM cộng năng lượng của hai trục. Trong MATLAB, nhãn Gray của chỉ số trục \(j\) là \(j\oplus(j\gg1)\). QAM ghép hai nhãn trục. PSK đặt dãy Gray quanh vòng.
+
+Gọi \(L_x(y)=\hd(b_x,b_y)\) là số bit sai khi gửi \(x\) và quyết định \(y\). Với SNR \(\gamma\), lỗi ký hiệu của một điểm bằng \(1-\Prb(\widehat X=x\mid X=x,\gamma)\). Lỗi bit của điểm bằng
+\begin{equation}
+ B(x,\gamma)=\frac{1}{k}\sum_y L_x(y)\Prb(\widehat X=y\mid x,\gamma).
+ \label{p:hamm}
+\end{equation}
+Các ký hiệu đồng xác suất. Thiết kế relay dùng SER vì một bit sai cũng làm ký hiệu giải mã khác gốc \cite{proakis}. Đích dùng \eqref{p:hamm}. Gray giảm mất mát cho các chuyển dịch tới điểm kề \cite{cho}. Công thức Hamming giữ cả các sự kiện chuyển nhiều miền và không giả định mỗi ký hiệu lỗi chỉ có một bit sai. Bảng~\ref{p:notation} tổng hợp các ký hiệu chính dùng xuyên suốt bài viết.
+
+\begin{table}[!t]
+\caption{TỔNG HỢP CÁC KÝ HIỆU CHÍNH}
+\label{p:notation}
+\centering
+\begin{tabular}{ll}
+\toprule
+Ký hiệu & Ý nghĩa \\
+\midrule
+$N,\; C,\; D_C$ & Số relay, tập giải mã đúng, $D_C=\{0\}\cup C$ \\
+$\lambda_0,\;\lambda_{1i},\;\lambda_{2i}$ & Độ lợi công suất trung bình $S\to D$, $S\to R_i$, $R_i\to D$ \\
+$\rho_{\mathrm{DT}},\;\rho$ & Tổng SNR phát trên bit và phần chia $\rho_{\mathrm{DT}}/(N+1)$ \\
+$\gamma,\;\mu$ & SNR tức thời trên bit ($\rho g$) và trung bình ($\rho\lambda$) \\
+$M,\;k,\;N_0$ & Bậc điều chế, $k=\log_2 M$, mật độ nhiễu $1/(k\rho)$ \\
+$S_i,\;S_i(x)$ & SER trung bình và SER có điều kiện chặng $S\to R_i$ \\
+$\gamma_{\mathrm{SC}},\;\gamma_{\mathrm{MRC}}$ & SNR đầu ra bộ kết hợp SC và MRC tại đích \\
+$\Lap(s),\;F_{\mathrm{SC}}(z)$ & Biến đổi Laplace và hàm phân bố tích lũy SNR \\
+$L,\;\widehat{\mathrm{SE}}$ & Độ dài khung truyền và sai số chuẩn theo khung \\
+\bottomrule
+\end{tabular}
+\end{table}

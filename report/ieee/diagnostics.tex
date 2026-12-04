@@ -1,0 +1,57 @@
+\section{ĐỐI CHỨNG MỨC GAIN VÀ ĐỘ ỔN ĐỊNH SỐ}
+\subsection{Tách mức gain tổng ra khỏi tính không đồng nhất}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.92\textwidth]{gain_matched.pdf}
+\caption{Tái kiểm tra Fig. 6 với gain trung bình qua cả bảy liên kết bằng 1 ở hai cấu hình. Bên phải là tỷ số BER của kênh không đồng nhất so với kênh đồng nhất.}
+\label{p:matched}
+\end{figure*}
+Bộ i.i.d. và i.n.d. trong Fig. 6 của bài báo khác nhau ở hai yếu tố. Trường hợp i.i.d. có cùng gain trên mọi liên kết. Đồng thời gain trung bình \(\lambda=5\) cao hơn tất cả giá trị trong vectơ i.n.d. Để tách yếu tố thứ hai, nhóm tạo thêm kịch bản \((\lambda_0,\lambda_{1i},\lambda_{2i})=(1,1,1)\). Vectơ i.n.d. ở Fig. 6 có tổng gain bằng 7 trên bảy liên kết. Do đó hai bộ độ lợi mới có cùng trung bình 1 xét trên toàn bộ mạng. Những tham số còn lại giữ nguyên, gồm cách phân bổ công suất, chòm sao, \(N=3\) và bộ SC.
+
+Nếu mọi gain được nhân cùng một hệ số \(c\), các SNR trung bình \(\mu_i\) trên cả chặng đầu lẫn chặng hai đều nhân \(c\). Trong biểu thức SER, \(\mu_{1i}\) luôn đi với chính SNR chặng đầu. Trong các biến đổi ở đích, \(\mu_0,\mu_{2i}\) cũng chỉ xuất hiện theo SNR nhánh. Bởi vậy phép nhân gain có tác dụng như cộng \(10\log_{10}c\) vào SNR tổng trên trục dB. Với \(c=5\),
+\begin{equation}
+ P_b^{(\lambda=5)}(x)=P_b^{(\lambda=1)}(x+6{,}9897\ldots).
+ \label{p:shift}
+\end{equation}
+Ở đây \(x\) là tổng \(E_b/N_0\) tính bằng dB, không phải ký hiệu chòm sao. Mã kiểm tra quan hệ \eqref{p:shift} cho PAM, QAM và PSK trên toàn bộ lưới. Như vậy một phần lớn chênh lệch của Fig. 6 là dịch vị trí do mức gain.
+
+\begin{table}[!t]
+\caption{TỶ SỐ BER I.N.D./I.I.D. KHI HAI BỘ GAIN CÓ TRUNG BÌNH BẰNG 1}
+\label{p:matchedratio}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Điều chế & 5 dB & 15 dB & 25 dB\\
+\midrule
+16-PAM & 1,006 & 1,032 & 1,166\\
+16-QAM & 1,028 & 1,171 & 1,359\\
+16-PSK & 1,017 & 1,080 & 1,279\\
+\bottomrule
+\end{tabular}
+\end{table}
+Ở Hình~\ref{p:matched}, các cặp đường sát nhau hơn sau khi cố định trung bình của vectơ. Bảng~\ref{p:matchedratio} dùng tỷ số để đọc phần chênh lệch còn lại. Chẳng hạn với 16-QAM ở 15 dB, BER tăng từ \(5{,}259\times10^{-3}\) lên \(6{,}156\times10^{-3}\) khi chuyển sang vectơ i.n.d. Trong cấu hình này, tăng gain ở một relay không bù hoàn toàn việc giảm gain ở relay hoặc chặng khác. Ngưỡng quyết định chặng đầu và phép chọn cực đại ở đích kết hợp một cách phi tuyến.
+
+Thí nghiệm chỉ giữ trung bình gộp. Cấu hình của bài báo có \(\lambda_0=1\), trung bình chặng đầu bằng 1 và trung bình chặng hai bằng 1, nên ở đây tiêu chí cũng giữ trung bình riêng từng nhóm. Tuy vậy, ghép cụ thể gain yếu hoặc mạnh của chặng đầu với chặng hai vẫn khác. Một khảo sát thống kê có thể lấy nhiều vectơ ngẫu nhiên cùng trung bình rồi so phân bố BER. Các kết luận tại đây áp dụng cho vectơ đã ghi trong dữ liệu, cùng mô hình chia công suất bằng nhau.
+
+\subsection{Đọc độ dốc và kiểm tra miền xác suất rất nhỏ}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.92\textwidth]{sc_tail.pdf}
+\caption{Đối chiếu số học cho 4-PAM. Trái là độ dốc cục bộ của BER tính bằng tích CDF. Các đường chấm là bậc phân tập dự đoán. Phải là sai khác tương đối của khai triển đóng so với tích CDF.}
+\label{p:tail}
+\end{figure*}
+Trong thí nghiệm tái hiện, mỗi đường lý thuyết có lưới 1 dB. Với bước \(\Delta=1\) dB, độ dốc cục bộ tại \(x\) dB được ước lượng bằng
+\begin{equation}
+ \widehat d(x)=-10\,
+ \frac{\log_{10}\overline P_b(x)-\log_{10}\overline P_b(x-\Delta)}
+ {\Delta}.
+\end{equation}
+Nếu \(P_b\) có bậc \(\rho_{\rm DT}^{-d}\), biểu thức tiến tới \(d\). Độ dốc hữu hạn còn chứa ảnh hưởng của điều chế, gain và xác suất relay chưa giải mã đúng, vì vậy không nhất thiết bằng bậc tiệm cận ở toàn bộ dải. Trên Hình~\ref{p:tail}, ba cấu hình \(N=0,3,6\) được so với các giá trị dự đoán \(1,4,7\). Độ dốc có ý nghĩa gần ngưỡng BER rất nhỏ ngay cả khi không đủ lỗi Monte Carlo. Khi đọc độ dốc, cần kiểm tra tính ổn định của phép tính BER trước.
+
+Khai triển đóng ở Phụ lục A cộng \(2^{N+1}-1\) hạng. Với \(N=6\), có 127 hạng. Số hạng theo kích thước tập bắt đầu dương rồi đổi dấu. Khi SNR tăng, hiệu cuối có thể nhỏ hơn nhiều so với tổng độ lớn các hạng. Rút gọn \(1-r\) trong mỗi hạt nhân cải thiện riêng độ chính xác của \(J\), nhưng tổng đan dấu vẫn có thể mất chữ số. Ngược lại, tính \(F_{\rm SC}\) như tích dương giữ được bậc triệt tiêu vật lý từ các nhánh mà không cần trừ hai số gần bằng nhau ở cấp phân bố.
+
+Hai phương án tính cùng biểu thức toán học. Sai khác ở đồ thị phải được hiểu là sai khác số học trong miền khảo sát. Việc lựa chọn đường tích CDF trong kết quả chính dựa trên ba kiểm tra. Thứ nhất, ở SNR vừa nó khớp dạng đóng. Thứ hai, ở SNR cao nó giữ BER dương và giảm. Thứ ba, độ dốc cục bộ tiến gần bậc phân tập dự kiến. Tính theo một công thức ở một điểm hiếm không đủ khẳng định chính xác số chữ số cuối, đặc biệt nếu công thức sử dụng phép trừ nhiều số gần bằng nhau.
+
+\input{../tables/tail_text}
+
+Hai phép đối chứng phục vụ hai mục tiêu riêng. Chuẩn hóa lại gain giải thích tác động của tham số vật lý trên Fig. 6. Đối chiếu độ dốc và sai khác số học kiểm tra phương pháp đánh giá đường cong ở vùng mà Monte Carlo không thể lấy đủ lỗi trong ngân sách đã dùng.

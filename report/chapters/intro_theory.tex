@@ -1,0 +1,50 @@
+\section{Giới thiệu và cơ sở lý thuyết}
+
+\subsection{Bối cảnh và bài báo tái hiện}
+Trên kênh truyền vô tuyến, hiện tượng đa đường tạo ra fading làm công suất tín hiệu thu dao động mạnh theo thời gian. Khi liên kết rơi vào pha suy giảm sâu, xác suất lỗi tăng vọt ngay cả khi công suất phát danh định không đổi. Giải pháp căn bản chống fading là \emph{phân tập}: phía thu nhận nhiều bản sao độc lập của cùng một tín hiệu để giảm xác suất mọi đường truyền cùng xấu một lúc. Thay vì đặt nhiều ăng-ten trên cùng một thiết bị nhỏ gọn như nút cảm biến không dây, \emph{truyền thông hợp tác} tận dụng các nút đơn ăng-ten lân cận (relay) tạo thành một mảng ăng-ten ảo phân tán trong không gian \cite{laneman,nosratinia}.
+
+Hai họ giao thức hợp tác nền tảng là khuếch đại--chuyển tiếp (AF) và giải mã--chuyển tiếp (DF) \cite{laneman}. AF khuếch đại đồng thời tín hiệu và nhiễu; DF cố định có thể lan truyền lỗi tới đích nếu relay giải mã sai. Giao thức \emph{DF có chọn lọc} (selective DF) chỉ cho phép các relay giải mã đúng (thuộc tập giải mã $C_D$) tham gia chuyển tiếp, khắc phục đồng thời hai nhược điểm trên. Tại đích, kết hợp tỷ số cực đại (MRC) đạt SNR đầu ra tối ưu nhưng đòi hỏi ước lượng đồng bộ biên độ--pha và chuỗi thu song song cho mọi nhánh \cite{lee,kuhn}; ngược lại, kết hợp chọn lọc (SC) chỉ giải điều chế nhánh có SNR tức thời lớn nhất, giúp giảm đáng kể độ phức tạp phần cứng \cite{hu}.
+
+Đồ án tái hiện và mở rộng bài báo của V.~N.~Q.~Bao và H.~Y.~Kong \cite{bao} (\emph{Journal of Communications and Networks}, 2009), công trình đưa ra biểu thức dạng đóng chính xác của BER đầu cuối cho hệ thống DF chọn lọc $N$ relay dùng SC trên kênh fading Rayleigh độc lập (i.n.d. và i.i.d.) với ba họ điều chế $M$-PAM, $M$-QAM và $M$-PSK. Ngoài việc chứng minh lại từng bước toàn bộ hệ phương trình (1)--(28) cùng năm phụ lục và tái lập đủ Figs.~2--7 trên MATLAB R2026b (không dùng toolbox), nhóm còn đóng góp: (i) phát hiện và hiệu chỉnh ba sai sót trong bản in gốc; (ii) xây dựng giải thuật tích CDF kết hợp biến đổi Laplace độ phức tạp $O(N)$ loại bỏ hoàn toàn triệt tiêu dấu phẩy động ở SNR cao; (iii) thực hiện bốn mở rộng định lượng (số relay tối ưu, CRC theo khung, tương quan ký hiệu phát chung, vị trí đặt relay tối ưu) cùng hai phép đối chứng độ nhạy và ổn định số học.
+
+\subsection{Kênh fading Rayleigh phẳng, chậm}
+Xét một liên kết không có đường truyền thẳng chiếm ưu thế (NLOS) với băng thông tín hiệu nhỏ hơn băng thông kết hợp của kênh và thời gian ký hiệu nhỏ hơn thời gian kết hợp. Tín hiệu thu băng gốc có dạng $y = h x + n$, trong đó $h\sim\mathcal{CN}(0,\lambda)$ và $n\sim\mathcal{CN}(0,N_0)$. Viết $h=X+\mathrm i Y$ với $X,Y\sim\mathcal N(0,\lambda/2)$ độc lập. Đổi sang tọa độ cực $X=r\cos\phi,\; Y=r\sin\phi$ (Jacobian bằng $r$), độ lợi công suất kênh $\alpha=|h|^2$ thỏa mãn
+\begin{equation}
+ \Prb(\alpha\le a)=\int_0^{2\pi}\int_0^{\sqrt a}\frac{1}{\pi\lambda}e^{-r^2/\lambda}\,r\,\mathrm dr\,\mathrm d\phi = 1-e^{-a/\lambda}, \qquad a\ge 0.
+ \label{eq:exp_cdf}
+\end{equation}
+Lấy đạo hàm theo $a$ thu được hàm mật độ phân bố mũ $f_\alpha(a)=\lambda^{-1}e^{-a/\lambda}$ ($a\ge0$). Nếu nút phát có SNR phát trung bình trên bit là $\rho$, thì SNR tức thời trên bit tại thu là $\gamma=\rho\alpha$, cũng phân bố mũ với trung bình $\mu=\gb=\rho\lambda$. Khi mô phỏng, biến ngẫu nhiên $\alpha$ được sinh trực tiếp bằng phép biến đổi ngược $\alpha=-\lambda\ln U$ với $U\sim\mathcal U(0,1)$ mà không cần hàm \texttt{exprnd} của Statistics Toolbox.
+
+Gọi $P_e(\gamma)$ là xác suất lỗi trên kênh AWGN ở SNR tức thời $\gamma$. Xác suất lỗi trung bình trên kênh fading Rayleigh là $\overline P_e = \int_0^\infty P_e(\gamma)f_\gamma(\gamma)\,\mathrm d\gamma$. Với BPSK ($P_e(\gamma)=Q(\sqrt{2\gamma})$), tích phân này cho $\overline P_e=\frac12\bigl(1-\sqrt{\gb/(1+\gb)}\bigr)\approx 1/(4\gb)$ khi $\gb$ lớn: trên kênh Rayleigh không phân tập, BER chỉ giảm bậc 1 theo SNR ($10$ dB cho mỗi bậc $10\times$), chậm hơn rất nhiều so với suy giảm hàm mũ trên kênh AWGN.
+
+\subsection{Kết hợp phân tập: SC và MRC}
+Giả sử đích nhận $K$ bản sao độc lập của cùng ký hiệu với SNR tức thời trên bit $\gamma_1,\dots,\gamma_K$; kết hợp chọn lọc chọn $\gamma_{\rm SC}=\max(\gamma_1,\dots,\gamma_K)$, còn kết hợp tỷ số cực đại cộng đồng pha $\gamma_{\rm MRC}=\sum_{k=1}^K \gamma_k$. Cả SC và MRC đều đạt bậc phân tập $K$, nhưng khác nhau về độ lợi mảng (array gain). Với $K$ nhánh i.i.d. có trung bình $\gb$, ta có $\E[\gamma_{\rm MRC}]=K\gb$. Đối với SC, từ mật độ \eqref{eq:pdf_sc} ở Chương 3 và đồng nhất thức $1/j=\int_0^1 t^{j-1}\,\mathrm dt$:
+\begin{equation}
+ \E[\gamma_{\rm SC}] = \gb \sum_{j=1}^K (-1)^{j-1}\binom{K}{j}\frac{1}{j}
+ = \gb \int_0^1 \frac{1-(1-t)^K}{t}\,\mathrm dt
+ = \gb \sum_{k=1}^K \frac{1}{k}.
+ \label{eq:harmonic}
+\end{equation}
+Ví dụ với $K=5$ nhánh ($N=4$ relay như Fig.~7), tỷ số SNR trung bình $\E[\gamma_{\rm MRC}]/\E[\gamma_{\rm SC}]=5/(1+\tfrac12+\tfrac13+\tfrac14+\tfrac15)\approx 2{,}19$ (tương đương $3{,}4$ dB). Khi một số relay giải mã sai làm số nhánh hiệu dụng nhỏ hơn 5, khoảng cách thực tế nằm trong dải $1\text{--}3$ dB đúng như nhận xét trong \cite{bao}.
+
+\subsection{Điều chế số, chuẩn hóa năng lượng và mã Gray}
+Gọi $M$ là số điểm chòm sao, $k=\log_2 M$ số bit mỗi ký hiệu, $E_s=1$ năng lượng ký hiệu trung bình chuẩn hóa, $E_b=1/k$, và $\gamma=E_b/N_0$ là SNR trên bit (SNR trên ký hiệu là $\gamma_s=k\gamma$) \cite{proakis}:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}
+ \item \textbf{$M$-PAM:} Các mức chưa chuẩn hóa $u_j=2j-M+1$ ($0\le j<M$) có năng lượng trung bình $\frac{1}{M}\sum_{j=0}^{M-1}u_j^2=(M^2-1)/3$, nên hệ số chuẩn hóa là $\sqrt{3/(M^2-1)}$. Ký hiệu biên có 1 ngưỡng kề, ký hiệu trong có 2 ngưỡng kề; SER trên AWGN là $P_s^{\rm PAM}(\gamma)=\frac{2(M-1)}{M}Q\bigl(\sqrt{\frac{6k}{M^2-1}\gamma}\bigr)$.
+ \item \textbf{$M$-QAM vuông ($M=I\times J$, $I=J=\sqrt M$):} Gồm hai chòm $\sqrt M$-PAM trực giao trên hai trục I và Q, tổng năng lượng hai trục gấp đôi nên hệ số chuẩn hóa mỗi trục là $\sqrt{3/[2(M-1)]}$. Ký hiệu đúng khi cả hai trục cùng đúng: $P_s^{\rm QAM}(\gamma)=2pQ(\sqrt{q\gamma})-p^2Q^2(\sqrt{q\gamma})$ với $p=2(1-1/\sqrt M)$ và $q=3k/(M-1)$.
+ \item \textbf{$M$-PSK:} Các điểm $e^{\mathrm i 2\pi m/M}$ nằm trên đường tròn đơn vị ($|x_m|^2=1$). Theo dạng Craig \cite{craig}, $P_s^{\rm PSK}(\gamma)=\frac{1}{\pi}\int_0^{(M-1)\pi/M}\exp\bigl(-k\gamma\sin^2(\pi/M)/\sin^2\theta\bigr)\,\mathrm d\theta$.
+\end{itemize}
+Nhãn bit dùng mã Gray nhị phân phản xạ $b_j = j\oplus\lfloor j/2\rfloor$ (QAM ghép nhãn Gray của hai trục). Với mọi cặp ký hiệu phát $x$ và quyết định $y$, số bit sai bằng khoảng cách Hamming $\hd(b_x,b_y)$; bài báo và chương trình tính BER \emph{chính xác} theo tổng Hamming \cite{cho,chennakeshu}, không dùng xấp xỉ $P_b\approx P_s/k$.
+
+\subsection{Công cụ toán học nền tảng}
+\textbf{1. Biểu diễn Craig của $Q$ và $Q^2$ \cite{craig,simon}:} Với $x\ge 0$, xét $U,V\sim\mathcal N(0,1)$ độc lập. Chuyển tích phân $Q(x)=\frac{1}{2\pi}\iint_{u>x}e^{-(u^2+v^2)/2}\,\mathrm du\,\mathrm dv$ sang tọa độ cực $u=r\cos\phi, v=r\sin\phi$ (miền $\phi\in(-\pi/2,\pi/2), r>x/\cos\phi$), tích phân bán kính cho $e^{-x^2/(2\cos^2\phi)}$; dùng tính chẵn và đổi $\theta=\pi/2-\phi$ thu được biểu diễn đầu. Tương tự trên góc phần tư $\{u>x,v>x\}$ đối xứng qua $\phi=\pi/4$ (trên $(0,\pi/4)$ có $\sin\phi<\cos\phi$), ta thu được
+\begin{equation}
+ Q(x)=\frac{1}{\pi}\int_0^{\pi/2}\exp\!\left(-\frac{x^2}{2\sin^2\theta}\right)\mathrm d\theta, \qquad
+ Q^2(x)=\frac{1}{\pi}\int_0^{\pi/4}\exp\!\left(-\frac{x^2}{2\sin^2\theta}\right)\mathrm d\theta.
+ \label{eq:craig}
+\end{equation}
+Ưu điểm quyết định của dạng Craig là biến $x$ chỉ xuất hiện trong hàm mũ còn cận tích phân là hằng số, cho phép đổi thứ tự tích phân (theo định lý Tonelli vì hàm không âm) khi lấy trung bình qua kênh fading.
+
+\textbf{2. Hàm sinh mô-men (MGF) của biến mũ:} Với $\gamma\sim\mathrm{Exp}(\mu)$, $\mathcal M_\gamma(s)=\E[e^{s\gamma}]=(1-s\mu)^{-1}$ ($s<1/\mu$), tương đương biến đổi Laplace $\Lap_\gamma(s)=\E[e^{-s\gamma}]=(1+s\mu)^{-1}$ ($s\ge 0$).
+
+\textbf{3. Khai triển tích:} Với mọi $x_1,\dots,x_K$, $\prod_{l=1}^K(1-x_l)=\sum_{A\subseteq\{1,\dots,K\}}(-1)^{|A|}\prod_{l\in A}x_l$. Đặt mọi $x_l=1$ suy ra đồng nhất thức tổng dấu $\sum_{A\ne\emptyset}(-1)^{|A|-1}=1$.

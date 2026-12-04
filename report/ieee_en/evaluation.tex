@@ -1,0 +1,132 @@
+\section{EXPERIMENTAL DESIGN AND REPRODUCTION}
+\subsection{Vectorized Baseband Monte Carlo Algorithm}
+Each simulation row represents one transmission frame, with $L=1$ symbol per frame when reproducing \cite{bao}. Every row stores transmitted symbol indices, one exponential power gain per link, and independent Gaussian noise samples per real dimension and symbol. Each relay equalizes its received signal and performs minimum-distance slicing; a relay joins the active set $C$ only when all decoded symbol indices in the frame match the source indices. Active relays transmit over independent $R_i\to D$ channels using the exact source indices, equivalent to forwarding error-free decoded symbols. Fig.~\ref{p:mcflow} summarizes the batch-vectorized MATLAB R2026b workflow.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  node distance=3.4mm,
+  box/.style={draw,rounded corners=2pt,align=center,text width=.79\columnwidth,inner sep=2.5pt},
+  dec/.style={draw,diamond,aspect=4.2,align=center,inner sep=1pt},
+  >=Stealth
+]
+\node[box] (a) {1. Generate $B$ frames ($L$ symbols/frame), Gray map ($E_s=1$)};
+\node[box,below=of a] (b) {2. Slot 1 ($\rho=\rho_{\mathrm{DT}}/(N+1)$): $S\to D$ and $S\to R_i$, noise $\sigma^2=N_0/2$};
+\node[box,below=of b] (c) {3. ML demodulation at $N$ relays $\Rightarrow$ active set $C=\{i:\widehat{\mathbf X}_i=\mathbf X\}$};
+\node[box,below=of c] (d) {4. Slots $2\dots N+1$: $R_i\in C\to D$; SC ($\max g_j$) or MRC ($\sum\sqrt{g_j}Z_j/\sum g_j$)};
+\node[box,below=of d] (e) {5. Demodulate at destination, look up Hamming matrix, sum frame bit errors};
+\node[dec,below=3.2mm of e] (f) {$\ge 200$ bit errors or $N_{\max}$?};
+\draw[->] (a)--(b);
+\draw[->] (b)--(c);
+\draw[->] (c)--(d);
+\draw[->] (d)--(e);
+\draw[->] (e)--(f);
+\draw[->] (f.west) -- ([xshift=-4mm]a.west |- f.west) |- node[pos=0.25,above,rotate=90,font=\scriptsize]{No} (a.west);
+\draw[->] (f.south) -- ++(0,-3.2mm) node[below]{\scriptsize Yes $\Rightarrow$ Export $\widehat P_b$, $\widehat{\mathrm{SE}}$, seed to CSV};
+\end{tikzpicture}
+\caption{Vectorized baseband Monte Carlo workflow in MATLAB R2026b.}
+\label{p:mcflow}
+\end{figure}
+
+The direct $S\to D$ link initializes the destination combiner. Under SC, branch gains are compared exclusively across active relays, and the destination retains the observation and gain of the winning branch. Under MRC, every active relay accumulates $\sqrt{g}Z$ into the signal numerator and $g$ into the gain denominator. After equalization and slicing at the destination, a precomputed Hamming-distance lookup table counts exact bit errors across all symbol transitions, including multi-level errors.
+
+Full reproduction runs allow up to $3\times 10^7$ symbols per SNR point and stop after a batch once at least 200 bit errors accumulate or the symbol budget is reached. Analytical curves are evaluated from 0 to 40 dB in 1 dB steps, while Monte Carlo markers are sampled every 5 dB. Rare points expected to produce fewer than 10 bit errors within the budget are skipped beforehand, and simulated points observing zero errors are preserved in the CSV status column without plotting on logarithmic axes.
+
+\begin{table}[!t]
+\caption{BENCHMARK SCENARIOS REPRODUCED FROM \cite{bao}}
+\label{p:scenarios}
+\centering
+\begin{tabular}{cllc}
+\toprule
+Fig. & Modulation & \(N\) & Channel\\
+\midrule
+2 & 4/8/16-PAM & 0, 3, 6 & A\\
+3 & 4/16/64-QAM & 0, 2, 4 & A\\
+4 & 4/16/64-PSK & 3, 4, 5 & A\\
+5 & PAM, QAM, PSK & 4 & A\\
+6 & 16-ary, three families & 3 & B\\
+7 & 16-ary, three families & 4 & C\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\columnwidth}{\footnotesize A: \((\lambda_0,\lambda_{1i},\lambda_{2i})=(1,2,3)\).
+B: Fig.~6 i.i.d. ($\lambda=5$) vs. i.n.d. vectors.
+C: one fixed \(U(0,1)\) realization shared by SC and MRC.}
+\end{table}
+
+\subsection{Formula Verification and Bit-Counting Unit Tests}
+Automated unit tests verify unit average energy $E_s=1$ and zero-noise demodulation recovery for all constellations. For direct 4-PAM ($N=0$), independent closed-form benchmarks give BER values of $0.197574$, $0.042371$, and $0.004885$ at 0, 10, and 20 dB, matching both our general product-CDF solver and single-branch closed form within tolerance, with SC and MRC agreeing identically.
+
+At $N=3$, QPSK and 4-QAM are verified across 0--40 dB; identical first-hop SERs and conditional BER kernels yield exact agreement for both SC and MRC. The closed-form SC expansion matches the product-CDF integral at 0, 10, and 20 dB even under equal branch gains, confirming simultaneously that the product-form MRC transform avoids repeated-pole singularities. A deep-tail test at $N=6$ verifies that the product-CDF BER remains strictly positive and monotonically decreasing below $10^{-12}$.
+
+Finally, end-to-end baseband checks confirm agreement between Monte Carlo simulation and analytical predictions across all three modulation families and both combiners, while the fixed-sample symbol-conditioning audit quantifies remaining differences in units of standard error (SE). Combining algebraic boundary checks, dual numerical integrators, and stochastic baseband verification catches subtle scaling bugs that visual curve matching alone cannot expose.
+
+\pairplots{fig2}{fig3}{Reproduction of Fig.~2 \cite{bao} for $M$-PAM.}{Reproduction of Fig.~3 \cite{bao} for square $M$-QAM. Lines denote theory; markers denote Monte Carlo estimates.}{p:fig23}
+\subsection{Effect of Relay Count for PAM and Square QAM}
+Fig.~\ref{p:fig23} evaluates channel set~A from Table~\ref{p:scenarios}. Direct transmission ($N=0$) is simplest but exhibits only first-order diversity slope at high SNR. Adding relays increases the probability of finding a strong forwarding branch, yet this gain diminishes when first-hop SER is high because strong second-hop links are discarded whenever relays decode erroneously. Under a fixed total SNR budget, increasing $N$ also reduces per-node transmit power.
+
+For instance, in 4-PAM at 10 dB, the link-average formula predicts $9.36\times 10^{-3}$ at $N=3$ versus a slightly worse $9.85\times 10^{-3}$ at $N=6$. By 15 dB, diversity dominates and BER drops from $4.64\times 10^{-4}$ ($N=3$) to $2.38\times 10^{-4}$ ($N=6$). Similarly, in Fig.~\ref{p:fig23} (left, reproducing Fig.~2 of \cite{bao}), 4-PAM with $N=3$ outperforms 8-PAM with $N=6$ up to an interpolated crossover of $27.27$ dB, matching the 27 dB crossover noted in \cite[Sec.~IV]{bao}. This reversal motivates selecting $N$ jointly as a function of modulation order and SNR. In Fig.~\ref{p:fig23} (right), 64-QAM lies above 16-QAM and 4-QAM at any fixed $N$ due to tighter normalized spacing, while continuous analytical curves extend smoothly beyond the practical Monte Carlo floor for multi-relay 4-QAM.
+
+\pairplots{fig4}{fig5}{Reproduction of Fig.~4 \cite{bao} for QPSK, 16-PSK, and 64-PSK.}{Reproduction of Fig.~5 \cite{bao} comparing modulation families at \(N=4\).}{p:fig45}
+\subsection{Effect of Modulation Family and Constellation Order}
+In Fig.~\ref{p:fig45} (left, reproducing Fig.~4 of \cite{bao}), increasing the PSK order shrinks the angular half-width $\pi/M$ toward the nearest decision boundary at constant symbol energy, raising error probability. The exact overlap between QPSK and 4-QAM via \eqref{p:psktail} further validates the complex-noise scaling $N_0=1/(k\rho)$.
+
+Comparing all three modulation families at $N=4$ in Fig.~\ref{p:fig45} (right, reproducing Fig.~5 of \cite{bao}) holds both channel gains and total $E_b/N_0$ constant. One-dimensional PAM suffers rapid minimum-distance contraction as $M$ grows, whereas square QAM exploits two orthogonal dimensions and PSK packs points onto a constant-envelope circle. As quantified in Table~\ref{p:snrtable}, at $\mathrm{BER}=10^{-6}$, 16-QAM requires $21.53$ dB---outperforming 16-PSK by $3.62$ dB and 16-PAM by $8.61$ dB; at $M=64$, the advantage of 64-QAM over 64-PSK widens to $9.11$ dB. These comparisons abstract away RF hardware constraints such as power-amplifier linearity, carrier-phase synchronization, and peak-to-average power ratio.
+
+\pairplots{fig6}{fig7}{Reproduction of Fig.~6 \cite{bao} comparing i.i.d. and i.n.d. gain sets.}{Reproduction of Fig.~7 \cite{bao} comparing SC and MRC over shared link gains.}{p:fig67}
+\subsection{Channel Gain Profiles and Combining Schemes}
+In Fig.~\ref{p:fig67} (left, reproducing Fig.~6 of \cite{bao}), the i.i.d. profile sets mean gain $\lambda=5$ on every link, whereas the i.n.d. profile uses $\lambda_0=1$, $\lambda_1=(1.5,\,0.7,\,0.8)$, and $\lambda_2=(0.5,\,1.3,\,1.2)$. Because both channel homogeneity and average link budget change simultaneously, the horizontal gap reaches $7.33\text{--}7.36$ dB for 16-QAM at $\mathrm{BER}=10^{-4}\text{--}10^{-6}$. This shift cannot be attributed purely to channel dissimilarity; Section~VI-A isolates the exact $6.99$ dB mean-gain shift.
+
+In Fig.~\ref{p:fig67} (right, reproducing Fig.~7 of \cite{bao}), four relays and 16-ary constellations benchmark SC against MRC \cite{lee}. Because \cite{bao} specifies only $U(0,1)$ link gains without publishing the nine numerical draws, our reproduction generates one deterministic realization using seed 6388392 and archives the exact vector in \texttt{fig7\_lambda.csv}. At 20 dB for 16-QAM, theoretical BER drops from $3.115\times 10^{-3}$ (SC) to $7.378\times 10^{-4}$ (MRC). Using piecewise linear interpolation of $\log_{10}(\mathrm{BER})$ versus SNR (dB) between 1 dB grid points, Table~\ref{p:snrtable} shows MRC gains of $2.30\text{--}3.13$ dB over SC across $\mathrm{BER}=10^{-3}\text{--}10^{-7}$, consistent with the qualitative 1--3 dB range reported in \cite{bao}. For any fixed active set, $\gamma_{\mathrm{MRC}}\ge\gamma_{\mathrm{SC}}$ ensures lower BER, while parallel high-SNR asymptotes confirm identical diversity order $N+1=5$.
+
+\begin{table}[!t]
+\caption{TARGET SNR THRESHOLDS (DB) AND MRC GAIN OVER SC}
+\label{p:snrtable}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+\multicolumn{4}{c}{Modulation comparison --- Fig.~\ref{p:fig45} right (Fig.~5 \cite{bao}, $N=4$)} \\
+\cmidrule(lr){1-4}
+Modulation & $10^{-4}$ & $10^{-6}$ & Gap vs. QAM ($10^{-6}$) \\
+\midrule
+4-QAM / QPSK & 12.84 & 17.58 & 0.00 \\
+4-PAM & 16.38 & 21.18 & +3.60 \\
+16-QAM & 16.79 & 21.53 & 0.00 \\
+16-PSK & 20.30 & 25.15 & +3.62 \\
+16-PAM & 25.27 & 30.14 & +8.61 \\
+64-QAM & 21.11 & 25.87 & 0.00 \\
+64-PSK & 30.05 & 34.98 & +9.11 \\
+64-PAM & 35.18 & $>40$ & --- \\
+\midrule
+\multicolumn{4}{c}{MRC gain $\mathrm{SNR}_{\mathrm{SC}}-\mathrm{SNR}_{\mathrm{MRC}}$ (dB) --- Fig.~\ref{p:fig67} right (Fig.~7 \cite{bao}, $N=4$)} \\
+\cmidrule(lr){1-4}
+Modulation & $10^{-3}$ & $10^{-5}$ & $10^{-7}$ \\
+\midrule
+16-QAM & 2.30 & 2.78 & 2.97 \\
+16-PSK & 2.40 & 2.93 & 3.13 \\
+16-PAM & 2.44 & 2.97 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quantitative Summary of Simulation-to-Theory Agreement}
+\begin{table}[!t]
+\caption{RELATIVE DISCREPANCY AT MONTE CARLO POINTS WITH $\ge 200$ BIT ERRORS}
+\label{p:mape}
+\centering
+\begin{tabular}{crr}
+\toprule
+Source Fig. & Qualifying points & MAPE (\%)\\
+\midrule
+2 & 60 & 4.87\\
+3 & 60 & 3.91\\
+4 & 50 & 2.47\\
+5 & 47 & 3.37\\
+6 & 34 & 3.80\\
+7 & 42 & 2.95\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{p:mape} reports the mean absolute percentage error (MAPE), defined as the average of $|\widehat P_b/P_{b,\rm paper}-1|$ across all Monte Carlo points accumulating at least 200 bit errors in each figure. Enforcing the 200-error threshold prevents sparse low-count points from skewing the summary. While MAPE summarizes average closeness across measured points, it is neither a formal confidence interval nor a worst-case bound. The CSV logs explicitly distinguish sub-threshold, zero-error, skipped-rare, and unrequested grid entries; Section~V-C isolates systematic symbol-conditioning bias using fixed-sample measurements.

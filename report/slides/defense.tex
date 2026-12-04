@@ -1,0 +1,241 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\setsansfont{Arial}
+\usepackage{graphicx,booktabs,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{navy}{HTML}{122742}
+\definecolor{teal}{HTML}{006B65}
+\definecolor{accent}{HTML}{B3261E}
+\setbeamercolor{normal text}{fg=navy,bg=white}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hskip 7mm\scriptsize\color{teal}Nhóm 7 --- Mô phỏng Hệ thống Truyền thông (UTH)\hfil\scriptsize\color{navy}\insertframenumber/\inserttotalframenumber\hskip 7mm}\vskip2.5mm}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+\graphicspath{{../../results/figures/}}
+\newcommand{\plotpair}[2]{\hbox to \linewidth{\includegraphics[width=.49\linewidth,height=.49\textheight,keepaspectratio]{#1.pdf}%
+\hfil\includegraphics[width=.49\linewidth,height=.49\textheight,keepaspectratio]{#2.pdf}}}
+\newcommand{\sourcecredit}[1]{\vfill{\scriptsize\color{teal}#1}}
+
+\begin{document}
+
+% --- SLIDE 1: TITLE ---
+\begin{frame}[plain]\noindent
+{\small\color{teal}\bfseries NHÓM 7 \quad|\quad MÔ PHỎNG HỆ THỐNG TRUYỀN THÔNG (012012500803) \quad|\quad UTH\par}
+\vspace{0.35cm}
+{\Large\bfseries Biểu thức dạng đóng chính xác cho BER của hệ thống\\chuyển tiếp DF dùng SC trên kênh fading Rayleigh\par}
+\vspace{.22cm}
+{\normalsize Tái hiện, hiệu chỉnh 3 vấn đề bản in gốc, kiểm chứng số học và 4 mở rộng\\cho Bao \& Kong (\textit{JCN} 2009, DOI: 10.1109/JCN.2009.6388392) bằng MATLAB R2026b\par}
+\vspace{.28cm}
+{\normalsize\color{teal}\textbf{Giảng viên hướng dẫn:} Võ Tấn Sang\par}
+\vspace{.2cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.56\textwidth}
+\small\textbf{Sinh viên thực hiện (Nhóm 7):}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{Lê Thị Thương (Nhóm trưởng)} -- 051306014319
+\item Trần Phú Thiên -- 051206005184
+\item Lê Thanh Tú -- 049206004778
+\end{itemize}
+\end{column}
+\begin{column}{.43\textwidth}
+\small\phantom{\textbf{Sinh viên thực hiện:}}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Nguyễn Đình Minh Nhựt -- 075206016135
+\item Bùi Đình Bảo -- 066206006907
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+{\small\itshape TP. Hồ Chí Minh, tháng 12 năm 2026}
+\note{Mở đầu: giới thiệu đề tài Bao \& Kong (2009), 5 thành viên Nhóm 7 và 4 trụ cột kết quả: tái hiện 100\%, hiệu chỉnh 3 lỗi gốc, lõi O(N) ổn định tới 40 dB, và 4 mở rộng thiết kế.}
+\end{frame}
+
+% --- SLIDE 2: SYSTEM MODEL ---
+\begin{frame}{Mô hình hệ thống và chuẩn hóa ngân sách công suất}
+\begin{center}
+\begin{tikzpicture}[node distance=24mm,>=Stealth,
+ station/.style={draw=teal,line width=0.9pt,rounded corners,minimum width=24mm,minimum height=9mm,font=\small\bfseries}]
+\node[station] (s) {Nguồn $S$};
+\node[station,right=of s] (r) {Relay $R_i$ ($i=1\dots N$)};
+\node[station,right=of r] (d) {Đích $D$};
+\draw[->,line width=0.8pt] (s) -- node[above,font=\scriptsize,align=center]{Khe 1\\$\lambda_{1,i}$} (r);
+\draw[->,line width=0.8pt] (r) -- node[above,font=\scriptsize,align=center]{Khe $i+1$\\$\lambda_{2,i}$ ($R_i\in C_D$)} (d);
+\draw[->,line width=0.8pt] (s.south) to[bend right=18] node[below,font=\scriptsize]{Khe 1: $\lambda_0$ (nhánh trực tiếp)} (d.south);
+\end{tikzpicture}
+\end{center}
+\vspace{1mm}
+\begin{itemize}
+\item \textbf{Chuyển tiếp DF chọn lọc (Selective DF):} $R_i$ chỉ phát lại trong khe trực giao $i+1$ nếu giải mã đúng ký hiệu (hoặc khung $L$ ký hiệu).
+\item \textbf{Công suất tổng cố định:} chia đều $\rho = \rho_{\rm DT}/(N+1)$ cho mọi nút; relay im lặng không chuyển công suất sang nút khác.
+\item \textbf{Kênh fading Rayleigh phẳng, độc lập:} độ lợi $|h|^2\sim\mathrm{Exp}(1/\lambda)$, hỗ trợ cả i.i.d.\ và i.n.d.; chòm sao $M$-PAM, $M$-QAM vuông, $M$-PSK mã Gray chuẩn hóa $E_s=1$.
+\end{itemize}
+\sourcecredit{Bao \& Kong (2009), Mục II--IV --- Cài đặt độc lập không cần Toolbox trên MATLAB R2026b}
+\end{frame}
+
+% --- SLIDE 3: SOLVER & MC ---
+\begin{frame}{Lõi giải tích tích CDF $O(N)$ và mô phỏng Monte Carlo băng gốc}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.53\textwidth}
+\textbf{Giải tích tích CDF--Laplace ($O(N)$)}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item Thay tổng đan dấu $O(3^N)$ dễ triệt tiêu bằng:
+{\footnotesize\[
+ F_{\rm SC}(z) = (1-e^{-z/\mu_0})\!\prod_{i=1}^N\!\big[S_i + (1-S_i)(1-e^{-z/\mu_{2,i}})\big].
+\]}
+\item Tính $\mathcal{L}_{\rm SC}(s)=\int_0^\infty e^{-t}F_{\rm SC}(t/s)\,\mathrm dt$ bằng cầu phương Gauss--Legendre + \texttt{expm1}.
+\item MRC dùng tích Laplace $\frac{1}{1+s\mu_0}\prod_i[S_i+\frac{1-S_i}{1+s\mu_{2,i}}]$ (tính trực tiếp kể cả khi có cực trùng).
+\end{itemize}
+\end{column}
+\begin{column}{.44\textwidth}
+\textbf{Monte Carlo băng gốc (\texttt{rayleigh\_df\_mc.m})}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item Vector hóa theo lô (50\,000 ký hiệu/lô), mỗi điểm SNR có \texttt{seed} riêng lưu trong CSV.
+\item Tách sóng ML đúng lưới/góc ($O(1)$), tra trực tiếp bảng Hamming $d_{\rm H}(b_x,b_y)$.
+\item Ước lượng $\widehat{\mathrm{SE}}$ theo \textbf{khung độc lập} bảo toàn tương quan bit và fading khối.
+\item Kiểm chứng tự động \textbf{40/40 kiểm thử} đạt trong \texttt{check\_project.m}.
+\end{itemize}
+\end{column}
+\end{columns}
+\sourcecredit{Nhóm 7 --- Đối chiếu chéo giữa Bao--Kong (1)--(28), tích CDF $O(N)$ và Monte Carlo}
+\end{frame}
+
+% --- SLIDE 4: THREE ERRATA ---
+\begin{frame}{Phát hiện và hiệu chỉnh 3 vấn đề trong bản in gốc Bao \& Kong (2009)}
+\footnotesize
+\begin{tabular}{@{}p{2.7cm}p{3.4cm}p{7.5cm}@{}}
+\toprule
+\textbf{Vị trí trong [1]} & \textbf{Bản in gốc} & \textbf{Hiệu chỉnh \& kiểm chứng định lượng (MATLAB)} \\
+\midrule
+\textbf{\#1: $M$-QAM}\newline PT.~(16), (17), (27) & Viết $V_u, V_v$ với $x\in\{u,v\}$ (trùng chỉ số bit) & Đổi sang chỉ số ngưỡng $V_{l_1}, V_{l_2}$ theo Cho--Yoon (2002).\newline AWGN 4 dB (4M ký hiệu MC): 4-QAM bản in ra \textcolor{accent}{\textbf{$8{,}83\times10^{-12}$}} vs đã sửa \textbf{$0{,}01250$} (MC: $0{,}01252$). \\
+\addlinespace[2pt]
+\textbf{\#2: $M$-PSK}\newline PT.~(24b) & In $\mu_L^u = \tfrac{1}{\pi}\!\int\dots\cos\theta_L^u$ & Đổi thành $\sin\theta_L^u$ theo Chennakeshu--Anderson (1995).\newline 16-PSK ($K=2$): bản in cho $\sum\Pr(\Theta_u)=\textcolor{accent}{\mathbf{-0{,}877}}$ và $B_D=\textcolor{accent}{\mathbf{-0{,}407<0}}$; sửa $\sin$ khôi phục $\sum=1$ và QPSK$\equiv$4-QAM. \\
+\addlinespace[2pt]
+\textbf{\#3: Tích phân $I_4$}\newline Phụ lục~V & Đổi biến $t=\tan\theta$ không hợp lệ khi $\varphi>\pi/2$ & PT.~(19) cần $\varphi=(M-1)\pi/M > \pi/2$! Bổ sung chứng minh tách tại $\pi/2$ + phản xạ $\theta'=\pi-\theta$; khớp \texttt{integral} $<10^{-15}$ tại $3\pi/4, 15\pi/16, 63\pi/64$. \\
+\bottomrule
+\end{tabular}
+\sourcecredit{Kiểm chứng tự động trong \texttt{matlab/paper\_formulas\_audit.m} (\texttt{trap1\_qam.csv}, \texttt{trap2\_psk.csv}, \texttt{audit\_integrals.csv})}
+\end{frame}
+
+% --- SLIDE 5: FIGS 2 & 3 ---
+\begin{frame}{Tái hiện Figs.~2 \& 3: $M$-PAM và $M$-QAM vuông}
+\plotpair{fig2}{fig3}
+\vspace{2mm}
+\small
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Độ dốc phân tập đạt $N+1$: 4-PAM tại $\mathrm{BER}=10^{-4}$ giảm từ $37{,}0$ dB ($N=0$) xuống $17{,}1$ dB ($N=3$) và $15{,}9$ dB ($N=6$).
+\item Chia công suất gây điểm cắt $N=3$ vs $6$ tại \textbf{10,71 dB} (4-PAM), \textbf{15,22 dB} (8-PAM), \textbf{20,07 dB} (16-PAM); đặc biệt 8-PAM ($N=6$) cắt xuống dưới 4-PAM ($N=3$) tại \textbf{27,28 dB}.
+\end{itemize}
+\sourcecredit{Nhóm 7 --- Đường liền: giải tích $O(N)$; Marker: Monte Carlo băng gốc}
+\end{frame}
+
+% --- SLIDE 6: FIGS 4 & 5 ---
+\begin{frame}{Tái hiện Figs.~4 \& 5: $M$-PSK và so sánh 3 họ điều chế}
+\plotpair{fig4}{fig5}
+\vspace{2mm}
+\small
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{QPSK $\equiv$ 4-QAM} trùng khít tới $10^{-15}$ trên cả SC và MRC (0--40 dB).
+\item Từ $M\ge 16$, thứ tự hiệu quả công suất là \textbf{$M$-QAM $>$ $M$-PSK $>$ $M$-PAM}: tại $M=16, N=4$ ($\mathrm{BER}=10^{-4}$), 16-QAM ($16{,}8$ dB) lợi \textbf{3,5 dB} so với 16-PSK ($20{,}3$ dB) và \textbf{$\sim 8{,}5$ dB} so với 16-PAM.
+\end{itemize}
+\sourcecredit{Nhóm 7 --- Tái hiện Figs.~4 và 5 của Bao \& Kong (2009)}
+\end{frame}
+
+% --- SLIDE 7: FIGS 6 & 7 ---
+\begin{frame}{Tái hiện Figs.~6 \& 7: Kênh i.i.d./i.n.d.\ và SC vs MRC}
+\plotpair{fig6}{fig7}
+\vspace{2mm}
+\small
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item MAPE trên 293 điểm đo ($\ge 200$ lỗi bit) trải khắp Figs.~2--7 chỉ từ \textbf{2,47\%} (Fig.~4) đến \textbf{4,87\%} (Fig.~2).
+\item Fig.~7 dùng chung vector $\lambda\sim\mathcal U(0,1)$ cố định (seed 6388392): tại 20 dB, MRC giảm BER 16-QAM \textbf{4,2 lần} ($7{,}38\times10^{-4}$ vs $3{,}12\times10^{-3}$ của SC) với cùng bậc phân tập $N+1=5$.
+\end{itemize}
+\sourcecredit{Nhóm 7 --- \texttt{fig7\_lambda.csv} công bố tường minh vector độ lợi cho khả năng tái lập 100\%}
+\end{frame}
+
+% --- SLIDE 8: EXT 1 & EXT 2 ---
+\begin{frame}{Mở rộng 1 \& 2: Số relay tối ưu và CRC theo khung $L$ ký hiệu}
+\plotpair{ext1}{ext2}
+\vspace{1mm}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Mở rộng 1:} Ở 5 dB, chòm sao bậc cao chỉ tối ưu $N^\star=0$--$1$; khi SNR tăng lên 15--30 dB, $N^\star$ dịch dần về 7--8.
+\item \textbf{Mở rộng 2 (CRC fading khối):} Thay $F_i(L)=1-\mathbb{E}[(1-P_s(\gamma))^L]$ vào tích CDF khớp sát MC; tăng $L=1\to 10\to 100$ gây tổn thất \textbf{1,8 dB} và \textbf{3,3--3,4 dB} tại $10^{-5}$ nhưng vẫn bảo toàn độ dốc $N+1=4$.
+\end{itemize}
+\sourcecredit{Nhóm 7 --- Lưu ý theo Jensen: $F_i(L) < 1-(1-S_i)^L$ do fading giữ cố định trong khung}
+\end{frame}
+
+% --- SLIDE 9: EXT 3 ---
+\begin{frame}{Mở rộng 3: Tương quan ký hiệu phát chung \& kiểm chứng 5 triệu mẫu}
+\plotpair{ext3_relerr}{audit}
+\vspace{1mm}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item PT.~(1) lấy trung bình $S_i$ trước khi lập tập $C_D$, bỏ qua hiệp phương sai dương theo lớp ký hiệu biên/trong ($\mathrm{Cov}=q_iq_j/4$ ở 4-PAM) $\Rightarrow$ \textbf{thiên lệch âm $-2\%$ đến $-6{,}2\%$ không tắt ở 30 dB} (riêng 4-QAM đúng $0\%$).
+\item Cỡ mẫu cố định \textbf{5 triệu ký hiệu} (15 dB, $N=3$): điều kiện hóa theo $x$ giảm độ lệch từ \textbf{5,91 SE $\to$ 1,68 SE} (4-PAM) và \textbf{5,03 SE $\to$ 0,13 SE} (16-QAM); $8/8$ điểm nằm trong $\pm 1{,}96$ SE.
+\end{itemize}
+\sourcecredit{Nhóm 7 --- \texttt{model\_audit.m} \& \texttt{ext3\_relerr.csv}}
+\end{frame}
+
+% --- SLIDE 10: EXT 4 ---
+\begin{frame}{Mở rộng 4: Vị trí đặt relay tối ưu $d^*$ và liên kết Mở rộng 3}
+\begin{center}
+\includegraphics[width=.90\linewidth,height=.45\textheight,keepaspectratio]{ext4_placement.pdf}
+\end{center}
+\vspace{0.5mm}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Dưới suy hao $\lambda_0=1,\;\lambda_1=d^{-\alpha},\;\lambda_2=(1-d)^{-\alpha}$, tiệm cận SNR cao cho nghiệm đóng ($N=1$): $d^* = [1+(Ac_1/c_2)^{1/(\alpha-1)}]^{-1} > \mathbf{0{,}5}$ (\textbf{gần đích hơn nguồn} vì $Ac_1/c_2\in[0{,}30;0{,}46]<1$), giảm BER tới \textbf{6,23 lần} so với $d=0{,}5$ ($N=3, \alpha=2$, 20 dB).
+\item \textbf{Liên kết bất ngờ với Mở rộng 3 (panel phải):} Trên 16-QAM ($N=2,\alpha=3,15$ dB), thiên lệch của PT.~(1) tăng từ $-0{,}0004\%$ ($d=0{,}05$) và $-2{,}53\%$ ($d=0{,}5$) lên \textcolor{accent}{\textbf{$-6{,}08\%$}} tại $d^*=0{,}60$ và \textcolor{accent}{\textbf{$-11{,}23\%$}} gần đích (khớp MC 20\,000 lỗi/điểm).
+\end{itemize}
+\sourcecredit{Nhóm 7 --- \texttt{matlab/relay\_placement.m}}
+\end{frame}
+
+% --- SLIDE 11: DIAGNOSTICS ---
+\begin{frame}{Tách mức gain Fig.~6 và kiểm chứng triệt tiêu số học ở 40 dB}
+\plotpair{gain_matched}{sc_tail}
+\vspace{1mm}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Đối chứng Fig.~6 ($\bar\lambda=1$):} Phần áp đảo của khoảng cách i.i.d.\ vs i.n.d.\ là chênh lệch mức gain $5\times$ (\textbf{$+6{,}99$ dB} dịch ngang, kiểm chứng $<10^{-15}$); thuần hiệu ứng phân tán độ lợi chỉ tăng BER \textbf{1,171$\times$} (15 dB) đến \textbf{1,359$\times$} (25 dB).
+\item \textbf{Đuôi 40 dB ($N=6$, 4-PAM):} Khai triển đan dấu (10) bị triệt tiêu số học sai \textbf{9,66 lần} ($4{,}34\times10^{-19}$ vs $4{,}49\times10^{-20}$), còn tích CDF $O(N)$ + \texttt{expm1} giữ đúng độ dốc phân tập \textbf{6,98 $\approx$ 7}.
+\end{itemize}
+\sourcecredit{Nhóm 7 --- \texttt{matlab/reproduction\_diagnostics.m}}
+\end{frame}
+
+% --- SLIDE 12: SUMMARY ---
+\begin{frame}{Tổng kết kết quả và khả năng tái lập}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.56\textwidth}
+\textbf{Bốn đóng góp chính của Nhóm 7}
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item \textbf{Hiệu chỉnh 3 lỗi gốc} trong Bao \& Kong (2009) có kiểm chứng định lượng (QAM $V_{l_1},V_{l_2}$, PSK $\sin\theta_L^u$, $I_4$ góc tù).
+\item \textbf{Thuật toán $O(N)$ ổn định tới $10^{-20}$} + tái hiện trọn vẹn Figs.~2--7 (40/40 kiểm thử đạt trên MATLAB R2026b).
+\item \textbf{4 mở rộng hoàn chỉnh:} $N^\star$ + điểm cắt, CRC bán giải tích + MC, thiên lệch ký hiệu chung 5M mẫu, và vị trí tối ưu $d^*>0{,}5$.
+\item \textbf{Chẩn đoán sâu:} Tách $+6{,}99$ dB ở Fig.~6 và phân tích triệt tiêu số học 40 dB.
+\end{enumerate}
+\end{column}
+\begin{column}{.42\textwidth}
+\textbf{Tái lập nhanh trên MATLAB R2026b}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item \texttt{addpath('matlab','tests');}
+\item \texttt{check\_project} (40/40 đạt)
+\item \texttt{run\_all('full')} (Figs.~2--7, Ext.~1--4)
+\end{itemize}
+\vspace{4mm}
+\begin{center}
+{\Large\bfseries\color{teal}Trân trọng cảm ơn!}\\[3pt]
+{\small Nhóm 7 sẵn sàng trao đổi và trả lời câu hỏi của thầy.}
+\end{center}
+\end{column}
+\end{columns}
+\sourcecredit{Nguồn gốc: \href{https://doi.org/10.1109/JCN.2009.6388392}{Bao \& Kong, JCN, vol. 11, no. 5, pp. 480--488, Oct. 2009}}
+\end{frame}
+
+\end{document}

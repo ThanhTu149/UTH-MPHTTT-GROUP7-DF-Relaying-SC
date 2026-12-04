@@ -1,0 +1,103 @@
+\section{OUTPUT SNR DISTRIBUTION AND AVERAGE BER}
+\subsection{From Relay Decoding Probabilities to the SC Output CDF}
+Following the analytical formulation in \cite{bao}, let $S_i=\Prb(\widehat X_i\ne X)$ denote the average SER of the first hop $S\to R_i$ after averaging over both transmitted symbols and fading. The probability of realizing decoding set $C$ is modeled as
+\begin{equation}
+ p(C)=\prod_{i\in C}(1-S_i)\prod_{i\notin C}S_i.
+ \label{p:set}
+\end{equation}
+The overall average BER is $\sum_C p(C)\overline B(C)$. Conditioned on $C$, the maximum of independent exponential branch SNRs has CDF equal to the product of individual branch CDFs; expanding and differentiating yields
+\begin{align}
+ F(z\mid C)&=\prod_{j\in D_C}(1-e^{-z/\mu_j}),\\
+ f(z\mid C)&=\sum_{\emptyset\ne J\subseteq D_C}
+      (-1)^{|J|-1}\alpha_J e^{-\alpha_J z},\\
+ \alpha_J&=\sum_{j\in J}\frac1{\mu_j}.
+\end{align}
+Under i.i.d. branches, every subset $J$ of cardinality $j$ shares the identical decay rate $\alpha_J=j/\mu$, and grouping subsets by cardinality produces the binomial factor $\binom{|D_C|}{j}$.
+
+Equivalently, averaging over $C$ can be performed directly at the CDF level. Each relay branch contributes zero SNR with probability $S_i$ and an exponential second-hop SNR with probability $1-S_i$. Thus, for $z\ge 0$,
+\begin{align}
+ F_{\rm SC}(z)&=(1-e^{-z/\mu_0})\prod_{i=1}^N F_i(z),\label{p:cdf}\\
+ F_i(z)&=S_i+(1-S_i)(1-e^{-z/\mu_{2i}}).
+\end{align}
+This product matches \eqref{p:set} identically when relay activations are independent with probabilities $1-S_i$. Numerically, evaluating $1-e^{-v}$ via $-\operatorname{expm1}(-v)$ preserves precision for small $v$, and multiplying strictly non-negative CDF factors completely avoids alternating cancellation among large terms in the expanded PDF.
+
+\subsection{Laplace Transforms for SC and MRC}
+When conditional error probabilities are written in exponential integral form involving $e^{-s\gamma}$, fading averaging reduces to evaluating the Laplace transform $\Lap(s)=\E[e^{-s\gamma}]$. Applying integration by parts to \eqref{p:cdf} yields
+\begin{align}
+ \Lap_{\rm SC}(s)&=\int_0^\infty e^{-sz}\,\mathrm dF_{\rm SC}(z)\\
+ &=s\int_0^\infty e^{-sz}F_{\rm SC}(z)\,\mathrm dz\\
+ &=\int_0^\infty e^{-t}F_{\rm SC}(t/s)\,\mathrm dt.
+ \label{p:sc}
+\end{align}
+The boundary terms vanish because the always-present direct Rayleigh branch guarantees $F_{\rm SC}(0)=0$, while $e^{-sz}\to 0$ as $z\to\infty$. Our solver evaluates \eqref{p:sc} via composite Gauss--Legendre quadrature over partitioned intervals of $t$: fine subintervals near $t=0$ resolve the rapid variation of $F_{\rm SC}$, while wider tail subintervals leverage the fast $e^{-t}$ decay.
+
+For MRC, the branch SNRs add directly. Each relay branch contributes a point mass $S_i$ at zero and an exponential component with transform $(1+s\mu_{2i})^{-1}$, giving
+\begin{equation}
+ \Lap_{\rm MRC}(s)=
+ \frac1{1+s\mu_0}\prod_{i=1}^N
+ \left[S_i+\frac{1-S_i}{1+s\mu_{2i}}\right].
+ \label{p:mrc}
+\end{equation}
+This product form holds seamlessly for both distinct and repeated mean branch SNRs. While partial-fraction expansion \cite{lee} decomposes \eqref{p:mrc} into a sum of exponentials when all $\mu_i$ are distinct, evaluating the product directly remains exact even when identical poles occur.
+
+\subsection{PAM and Square QAM via Decision Thresholds}
+Craig's angle representation of the Gaussian $Q$-function and its square \cite{craig,simon} is defined as
+\begin{equation}
+ G_\beta(a,\gamma)=\frac1\pi\int_0^\beta
+     \exp\!\left(-\frac{a\gamma}{\sin^2 t}\right)\mathrm dt,
+ \label{p:kernel}
+\end{equation}
+where $G_{\pi/2}(a,\gamma)=Q(\sqrt{2a\gamma})$ and $G_{\pi/4}(a,\gamma)=Q^2(\sqrt{2a\gamma})$. The squared-tail identity follows from two independent Gaussian variables jointly exceeding a threshold, whose polar-coordinate integration over symmetric octants yields upper limit $\pi/4$. Replacing $e^{-s\gamma}$ with $\Lap(s)$ inside \eqref{p:kernel} averages the error kernel over Rayleigh fading.
+
+In $M$-PAM, outer symbols have one nearest threshold ($b_j=1$) and inner symbols have two ($b_j=2$). At symbol $x_j$, the conditional SER is $b_j G_{\pi/2}(a_1,\gamma)$, with threshold distance factors
+\begin{equation}
+ a_d=\frac{3k(2d-1)^2}{M^2-1},\qquad d=1,\ldots,M-1 .
+ \label{p:pamdistance}
+\end{equation}
+The distance to the $d$-th threshold in either direction is an odd multiple $(2d-1)$ of the half-spacing between adjacent points. Assigning each threshold crossing the incremental Hamming-distance jump between adjacent decision regions telescopes cleanly to $L_x(y)$ for any decided region $y$, giving $B(x,\gamma)=\sum_d w_{x,d}G_{\pi/2}(a_d,\gamma)/k$. For Gray-coded 4-PAM, the weights $w_d$ are $(1,1,-1)$ for outer points and $(2,1,0)$ for inner points; negative weights correct bit-label reversals across distant regions and must be retained.
+
+Square $M$-QAM decomposes into two orthogonal $L$-PAM axes with $a_d=3k(2d-1)^2/[2(M-1)]$ due to two-dimensional energy normalization. Setting $q=G_{\pi/2}(a_1,\gamma)$ and letting $b_i,b_j\in\{1,2\}$ count nearest thresholds along the two axes, the conditional probability of jointly correct decisions is $(1-b_iq)(1-b_jq)$, yielding conditional SER $(b_i+b_j)q-b_ib_jq^2$. Because both axes experience the same fading realization $\gamma$, the $q^2$ term must be averaged jointly via $G_{\pi/4}(a_1,\gamma)$ rather than squaring $\E[q]$. The conditional BER sums the two axis Hamming weights divided by $k$, ensuring threshold-indexed distance factors match \cite{cho}.
+
+\subsection{M-PSK via Angular Decision Sectors}
+Rotating the transmitted symbol onto the positive real axis and normalizing the complex noise to $W=r e^{\mathrm i\eta}\sim\mathcal{CN}(0,1)$, the received point is $\sqrt{k\gamma}+W$. The event that the received phase exceeds $\phi\in(0,\pi)$ requires $\eta\in(\phi,\pi)$ and
+\[
+ r>\frac{\sqrt{k\gamma}\sin\phi}{\sin(\eta-\phi)}.
+\]
+Since $\eta$ is uniform on $[-\pi,\pi)$ and $\Prb(r>x)=e^{-x^2}$, the one-sided phase-tail probability is
+\begin{equation}
+ T(\phi\mid\gamma)=\tfrac12 G_{\pi-\phi}(k\sin^2\phi,\gamma).
+ \label{p:psktail}
+\end{equation}
+By symmetry, the conditional SER is $2T(\pi/M\mid\gamma)$. For BER, define sector boundaries $\phi_d=(2d-1)\pi/M$ and average Hamming distances $\overline h_d$ at circular shift $d$ (with $\overline h_0=0$):
+\begin{equation}
+ P_b(\gamma)=\frac2k\sum_{d=1}^{M/2}
+       (\overline h_d-\overline h_{d-1})\,T(\phi_d\mid\gamma).
+\end{equation}
+Each angular sector probability equals the difference of two one-sided tails, with the opposing sector split symmetrically at shift $M/2$. For QPSK, $\overline h_1=1$, $\overline h_2=2$, and both $\phi_1=\pi/4$ and $\phi_2=3\pi/4$ give $a=1$; combining the integrals via $\sin(\pi-t)=\sin t$ yields $P_b(\gamma)=Q(\sqrt{2\gamma})$, identical to 4-QAM. This identity jointly validates both the one-sided tail factor $1/2$ and the $E_b/N_0$ scaling. Auditing the printed expressions in \cite{bao} uncovered three notational and derivation issues that must be resolved prior to implementation, summarized in Table~\ref{p:errata}.
+
+\begin{table}[!t]
+\caption{AUDIT OF THREE PRINTED AND PROOF ISSUES IN \cite{bao}}
+\label{p:errata}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{.22\columnwidth}p{.26\columnwidth}p{.42\columnwidth}}
+\toprule
+Location in \cite{bao} & Printed form & Correction \& quantitative audit \\
+\midrule
+Eqs.~(16), (17), (27) ($M$-QAM) & Writes $V_u, V_v$ for $x\in\{u,v\}$ & Index by thresholds $l_1, l_2$ per \cite{cho}; at 4 dB AWGN, printed 4-QAM gives $8.83\times10^{-12}$ vs.\ $0.01250$ corrected (MC: $0.01252$). \\
+Eq.~(24b) ($M$-PSK) & Prints $\mu_L^u \propto \cos\theta_L^u$ & Replace with $\sin\theta_L^u$ per \cite{chennakeshu}; printed 16-PSK yields $\sum\Prb=-0.877$ and $B_D=-0.407<0$; $\sin$ restores $\sum=1$ and QPSK$\equiv$4-QAM. \\
+Appendix~V ($I_4$) & $\tan\theta$ substitution ignores $\varphi>\pi/2$ & Split at $\pi/2$ and reflect $\theta'=\pi-\theta$ for $\varphi=(M-1)\pi/M$; verified $<10^{-15}$ at $3\pi/4, 15\pi/16, 63\pi/64$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Conditioning on the Shared Transmitted Symbol}
+Equation \eqref{p:set} treats relay decoding events as unconditionally independent using link-average SERs $S_i$. However, in every transmission slot, all relays observe the \emph{same} transmitted symbol $x$. Let $p_i(x)=1-S_i(x)$ denote the symbol-conditioned success probability at relay $i$. For $i\ne j$, the true joint activation probability is $\E_X[p_i(X)p_j(X)]$, whereas \eqref{p:set} yields $\E[p_i]\E[p_j]$. The difference equals $\operatorname{Cov}_X(p_i(X),p_j(X))$. In symmetric $M$-PAM, outer symbols are decoded more reliably than inner symbols at every relay, inducing a strictly positive covariance whenever first-hop SNRs are finite. Moreover, the destination also decodes the same symbol $x$, so its Hamming error kernel $B(x,\gamma)$ depends on the same symbol class.
+
+Retaining $S_i(x)$ inside \eqref{p:cdf} or \eqref{p:mrc} and evaluating the matching $B(x,\gamma)$ prior to symbol averaging gives the exact symbol-conditioned BER:
+\begin{equation}
+ \overline P_b=\frac1M\sum_x
+      \E[B(x,\gamma_{\rm out})\mid X=x] .
+ \label{p:exactx}
+\end{equation}
+For $M$-PSK and 4-QAM, $S_i(x)$ is invariant across all constellation points, so \eqref{p:set} and \eqref{p:exactx} coincide identically. For higher-order $M$-PAM and square $M$-QAM, our extended audit reports both analytical curves under identical constellation, power-allocation, channel, and relay-decision rules.

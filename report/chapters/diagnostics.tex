@@ -1,0 +1,31 @@
+\section{Phân tích độ nhạy kênh và độ ổn định số học}
+\label{sec:diagnostics}
+
+Chương này trả lời hai câu hỏi kỹ thuật sâu mà việc đối chiếu hình vẽ thông thường dễ bỏ qua: (1) khoảng cách rất lớn giữa cụm đường i.i.d.\ và i.n.d.\ trên Fig.~6 của bài báo gốc thực chất do yếu tố nào chi phối; và (2) tại sao bộ tính tích CDF $O(N)$ là bắt buộc khi tính BER ở vùng SNR rất cao (40 dB).
+
+\subsection{Tách hiệu ứng dịch mức gain trong Fig.~6}
+Trong Fig.~6 của Bao và Kong \cite{bao}, bộ i.n.d.\ có giá trị trung bình của cả ba nhóm liên kết đều bằng $1$: $\lambda_0=1$, $\frac{1}{3}(1{,}5+0{,}7+0{,}8)=1$ và $\frac{1}{3}(0{,}5+1{,}3+1{,}2)=1$. Trong khi đó, bộ i.i.d.\ lại đặt $\lambda=5$ trên mọi liên kết. Về mặt đại số, vì mọi biểu thức BER chỉ phụ thuộc vào tích $\mu_k = \rho\lambda_k$, nhân toàn bộ vector độ lợi với hằng số $5$ hoàn toàn tương đương với dịch ngang toàn bộ đường cong sang trái một lượng chính xác:
+\[
+\Delta\mathrm{SNR} = 10\log_{10}(5) \approx \mathbf{6{,}9897\text{ dB}}.
+\]
+Mã kiểm thử trong \texttt{reproduction\_diagnostics.m} xác nhận đẳng thức dịch ngang này đạt sai số tương đối $< 10^{-15}$ trên cả 16-PAM, 16-QAM và 16-PSK.
+
+Để tách riêng ảnh hưởng thuần túy của sự phân bố độ lợi không đồng đều, Hình~\ref{fig:matched} so sánh bộ i.n.d.\ nói trên với bộ i.i.d.\ \emph{cùng trung bình} $\bar{\lambda}=1$ trên mọi chặng.
+
+\figwide{gain_matched}{Đối chứng Fig.~6 khi giữ cùng trung bình độ lợi $\bar\lambda=1$ ($N=3$, SC): (Trái) BER của cấu hình i.i.d.\ $\lambda=1$ và i.n.d.; (Phải) Tỷ số $\mathrm{BER}_{\rm i.n.d.}/\mathrm{BER}_{\rm i.i.d.}$ theo tổng SNR.}{fig:matched}
+
+Khi đã loại bỏ phần dịch ngang $+6{,}99$ dB, chênh lệch còn lại do tính không đồng nhất của kênh nhỏ hơn rất nhiều nhưng mang quy luật nhất quán:
+\begin{itemize}
+\item Với 16-QAM tại 15 dB, BER ở cấu hình i.i.d.\ $\lambda=1$ là $5{,}259\times 10^{-3}$, còn cấu hình i.n.d.\ là $6{,}156\times 10^{-3}$ (tỷ số \textbf{$1{,}171\times$}).
+\item Tại 25 dB, tỷ số tăng lên \textbf{$1{,}359\times$}, vì ở SNR cao tích nghịch đảo độ lợi $\prod_i (\lambda_{1,i}^{-1}\text{ và }\lambda_{2,i}^{-1})$ khuếch đại bất lợi của các chặng yếu ($0{,}5;\; 0{,}7;\; 0{,}8$) mạnh hơn phần bù từ các chặng mạnh ($1{,}5;\; 1{,}3;\; 1{,}2$) theo bất đẳng thức trung bình cộng--trung bình nhân.
+\end{itemize}
+Như vậy, nếu chỉ quan sát trực tiếp Fig.~6 của bài báo gốc mà không chuẩn hóa $\bar{\lambda}$, người đọc dễ ngộ nhận rằng kênh i.n.d.\ kém hơn kênh i.i.d.\ hàng bậc độ lớn; thực tế phần áp đảo là chênh lệch ngân sách công suất $+6{,}99$ dB, còn thuần hiệu ứng phân tán độ lợi chỉ vào khoảng $1{,}17$--$1{,}36$ lần (tương đương $\sim 0{,}3$ dB ở bậc phân tập 4).
+
+\subsection{Kiểm chứng bậc phân tập \texorpdfstring{$N+1$}{N+1} và triệt tiêu số học ở 40 dB}
+Tại SNR cao, BER giảm cực nhanh về vùng $10^{-15}$--$10^{-20}$. Để kiểm chứng đồng thời hai đặc tính --- bậc phân tập tiệm cận $N+1$ và sự sụp đổ độ chính xác của khai triển bao hàm--loại trừ đan dấu (10) trong số học dấu phẩy động 64-bit IEEE-754 --- nhóm khảo sát 4-PAM với $N\in\{0,3,6\}$ từ 0 đến 40 dB trên Hình~\ref{fig:tail}.
+
+\figwide{sc_tail}{Phân tích đuôi SNR cao cho 4-PAM ($N=0,3,6$): (Trái) Bậc phân tập hiệu dụng cục bộ $-10\,\Delta\log_{10}\overline P_b/\Delta\mathrm{SNR}_{\rm dB}$ hội tụ về $N+1$; (Phải) Sai lệch tương đối của khai triển đóng đan dấu (10) so với công thức tích CDF $O(N)$ dùng \texttt{expm1}.}{fig:tail}
+
+\input{tables/tail_text}
+
+Nguyên nhân toán học của sự sụp đổ $9{,}66\times$ ở 40 dB rất tường minh: trong khai triển dạng đóng (10), các số hạng ứng với các tập con $J\subseteq C'_D$ đều có độ lớn cỡ $O(1)$ nhưng trái dấu nhau; khi kết quả thực chỉ cỡ $4{,}49\times 10^{-20}$ (nhỏ hơn độ phân giải máy $\varepsilon_{\rm mach}\approx 2{,}22\times 10^{-16}$ gần bốn bậc độ lớn), toàn bộ các chữ số có nghĩa bị triệt tiêu hoàn toàn (catastrophic cancellation). Ngược lại, biểu diễn tích CDF $F_{\rm SC}(z) = \prod_{k\in C'_D}\bigl(-\mathrm{expm1}(-z/\mu_k)\bigr)$ chỉ nhân các thừa số không âm nhỏ hơn 1, không hề có phép trừ giữa các số lớn, do đó duy trì độ chính xác đầy đủ đến tận $10^{-20}$ và cho độ dốc phân tập đo được bằng $6{,}98$ (khớp lý thuyết $N+1=7$).

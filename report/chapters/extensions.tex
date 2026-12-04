@@ -1,0 +1,133 @@
+\section{Các thí nghiệm mở rộng}
+\label{sec:extensions}
+
+Ngoài việc tái hiện đầy đủ sáu hình của bài báo gốc, nhóm phát triển bốn nghiên cứu mở rộng hướng tới thiết kế hệ thống thực tế và hoàn thiện mô hình toán học: (1) chọn số relay tối ưu theo công suất tổng; (2) phát hiện lỗi CRC theo khung $L$ ký hiệu có lời giải bán giải tích; (3) lượng hóa và triệt tiêu thiên lệch của phương trình (1) bằng điều kiện hóa theo ký hiệu phát chung; và (4) tối ưu vị trí đặt relay trên đường thẳng $S$--$D$ kèm công thức tiệm cận dạng đóng.
+
+\subsection{Mở rộng 1: Số relay tối ưu theo vùng SNR và điểm cắt chính xác}
+\label{sec:ext1}
+Dưới ràng buộc tổng công suất phát cố định $\rho_{\rm DT}=(N+1)\rho$, thêm một relay mới làm tăng bậc phân tập thêm $1$ (lợi ở SNR cao) nhưng đồng thời làm giảm công suất mỗi nút theo hệ số $(N+1)/(N+2)$ (hại ở SNR thấp). Do đó tồn tại một số relay tối ưu $N^\star(\rho_{\rm DT}) = \arg\min_{N\in\{0,\dots,8\}} \overline{P}_b(N)$ phụ thuộc đồng thời vào tổng SNR và bậc điều chế.
+
+\figwide{ext1}{Mở rộng 1: BER của 16-QAM theo số relay $N\in\{0,\dots,8\}$ ở các mức SNR khác nhau (trái) và bản đồ nhiệt số relay tối ưu $N^\star$ cho bảy chòm sao (phải), với $\lambda_0=1,\;\lambda_{1,i}=2,\;\lambda_{2,i}=3$.}{fig:optimal}
+
+Hình~\ref{fig:optimal} cho thấy quy luật dịch chuyển $N^\star$ rất rõ: tại 5 dB, các chòm sao bậc cao (16-PAM, 64-QAM, 64-PSK) bị chia nhỏ công suất khiến relay giải mã sai quá nhiều, nên số relay tối ưu chỉ là $N^\star=0$ hoặc $1$. Khi tăng SNR lên 15--20 dB, $N^\star$ tăng dần từ $2$--$4$ lên đến ngưỡng biên $8$ ở 25--30 dB. Giải phương trình $\overline{P}_b(N=3)=\overline{P}_b(N=6)$ bằng \texttt{fzero} (tệp \texttt{ext1\_crossovers.csv}) cho các điểm cắt chính xác:
+\begin{itemize}
+\item 4-PAM ($N=3$ vs $N=6$): $\rho_{\rm DT} = \mathbf{10{,}71\text{ dB}}$;
+\item 8-PAM ($N=3$ vs $N=6$): $\rho_{\rm DT} = \mathbf{15{,}22\text{ dB}}$;
+\item 16-PAM ($N=3$ vs $N=6$): $\rho_{\rm DT} = \mathbf{20{,}07\text{ dB}}$;
+\item 4-PAM ($N=3$) vs 8-PAM ($N=6$): $\rho_{\rm DT} = \mathbf{27{,}28\text{ dB}}$.
+\end{itemize}
+Cần lưu ý rằng giá trị $N^\star=8$ là tối ưu biên trong phạm vi khảo sát; trong thiết kế thực tế, việc chọn $N$ còn phải cân nhắc suy giảm hiệu suất phổ theo khe TDMA $1/(N+1)$, độ trễ và công suất mạch thu phát.
+
+\subsection{Mở rộng 2: Phát hiện lỗi CRC theo khung \texorpdfstring{$L$}{L} ký hiệu (bán giải tích và Monte Carlo)}
+\label{sec:ext2}
+Mô hình của Bao và Kong \cite{bao} giả định relay phát hiện lỗi lý tưởng trên \emph{từng ký hiệu} ($L=1$). Trong thực tế, relay kiểm tra mã CRC trên cả một khung dữ liệu gồm $L$ ký hiệu và chỉ chuyển tiếp khi toàn bộ $L$ ký hiệu được giải mã không lỗi. Dưới giả thiết fading phẳng theo khối (độ lợi kênh $\gamma_{1,i}$ giữ cố định suốt $L$ ký hiệu trong khung, còn nhiễu AWGN độc lập giữa các ký hiệu), xác suất giải mã sai khung (FER) tại relay $R_i$ là
+\begin{equation}
+F_i(L) = 1 - \E_{\gamma_{1,i}}\!\left[\bigl(1 - P_s(\gamma_{1,i})\bigr)^L\right]
+= 1 - \int_0^\infty \bigl(1 - P_s(\gamma)\bigr)^L \,\frac{1}{\mu_{1,i}} e^{-\gamma/\mu_{1,i}}\,d\gamma.
+\label{eq:crc_fer}
+\end{equation}
+Theo bất đẳng thức Jensen cho hàm lồi $g(p)=(1-p)^L$ ($L>1$), luôn có $\E[(1-P_s(\gamma))^L] > (1-\E[P_s(\gamma)])^L$, tức là $F_i(L) < 1 - (1-S_i)^L$. Nói cách khác, thay $S_i$ bằng công thức ngây thơ $1-(1-S_i)^L$ (tương ứng mô hình fast fading mà mỗi ký hiệu chịu một mẫu fading độc lập) sẽ đánh giá quá cao xác suất hỏng khung trong fading chậm theo khối. Tích phân \eqref{eq:crc_fer} được cài đặt trực tiếp trong \texttt{rayleigh\_df\_ber.m} qua tham số thứ bảy \texttt{frameLength} và đưa thẳng vào công thức tích CDF $O(N)$ để tạo đường lý thuyết bán giải tích mượt trên toàn dải $0$--$30$ dB.
+
+\figfull{ext2}{Mở rộng 2: So sánh BER lý thuyết bán giải tích \eqref{eq:crc_fer} (đường cong) và mô phỏng Monte Carlo fading khối (marker) của 16-QAM và 16-PSK ($N=3$, SC) khi chiều dài khung CRC tăng $L\in\{1,10,100\}$.}{fig:frame}
+
+\begin{table}[!htbp]
+\centering
+\caption{SNR yêu cầu và tổn thất do chuyển tiếp theo khung CRC ($L=10,\,100$ so với $L=1$) của 16-QAM và 16-PSK ($N=3$, $\lambda_0=1,\;\lambda_{1,i}=2,\;\lambda_{2,i}=3$).}
+\label{tab:ext2_crc}
+\small
+\input{tables/ext2_crc_vi}
+\end{table}
+
+Hình~\ref{fig:frame} và Bảng~\ref{tab:ext2_crc} khẳng định hai kết luận quan trọng:
+\begin{enumerate}
+\item Đường bán giải tích \eqref{eq:crc_fer} bám sát các điểm mô phỏng Monte Carlo trên cả 16-QAM lẫn 16-PSK. Tại 15 dB với 16-QAM, BER tăng từ $6{,}79\times 10^{-4}$ (MC $6{,}58\times 10^{-4}$) ở $L=1$ lên $2{,}87\times 10^{-3}$ (MC $2{,}48\times 10^{-3}$) ở $L=10$ và $8{,}30\times 10^{-3}$ (MC $8{,}75\times 10^{-3}$) ở $L=100$; với 16-PSK, BER tăng tương ứng từ $4{,}90\times 10^{-3}$ (MC $4{,}82\times 10^{-3}$) lên $1{,}90\times 10^{-2}$ (MC $1{,}81\times 10^{-2}$) và $4{,}38\times 10^{-2}$ (MC $4{,}36\times 10^{-2}$).
+\item Tăng chiều dài khung từ $L=1$ lên $L=10$ và $L=100$ làm giảm xác suất tham gia của các relay, gây tổn thất SNR khoảng \textbf{$1{,}8$ dB} (tại $L=10$) và \textbf{$3{,}3$--$3{,}4$ dB} (tại $L=100$) ở mức $\mathrm{BER}=10^{-5}$, song vẫn bảo toàn độ dốc phân tập $N+1=4$ ở SNR cao (từ $L=1$ lên $L=100$ chỉ là dịch ngang đường cong). Ở vùng SNR rất cao với $L=100$ (như 25 dB trên 16-QAM), dao động MC lớn hơn đáng kể vì mỗi khung hỏng rơi đồng loạt hàng trăm bit lỗi, làm tăng mạnh phương sai cấp khung $\widehat{\mathrm{SE}}$.
+\end{enumerate}
+
+\subsection{Mở rộng 3: Tương quan ký hiệu phát chung và kiểm chứng cỡ mẫu cố định}
+\label{sec:ext3}
+Phương trình (1) của Bao và Kong \cite{bao} sử dụng một SER trung bình duy nhất $S_i$ cho mỗi relay rồi tách tích $\prod_{i\in C_D}(1-S_i)\prod_{j\notin C_D}S_j$. Phép tách này chỉ \emph{chính xác tuyệt đối} khi mọi điểm chòm sao có phân bố lỗi như nhau (chòm sao đối xứng đỉnh: BPSK, QPSK/4-QAM, mọi $M$-PSK). Với $M$-PAM ($M\ge 4$) và $M$-QAM vuông ($M\ge 16$), các điểm biên chỉ có ít lân cận gần nhất hơn các điểm bên trong: khi nguồn phát một điểm biên, \emph{tất cả} $N$ relay cùng dễ giải mã đúng hơn và đích cũng ít lỗi bit hơn. Do các relay và đích cùng nhìn thấy \emph{đúng một ký hiệu nguồn $X$}, biến cố giải mã của các relay tương quan dương với nhau và tương quan với xác suất lỗi tại đích.
+
+Cụ thể, với 4-PAM ($M=4$), hai điểm biên có SER $q_i = \E[Q(\sqrt{0{,}8\gamma_{1,i}})]$ còn hai điểm trong có SER $2q_i$. Kể cả khi fading độc lập, hiệp phương sai giữa hai chỉ thị giải mã của relay $i$ và $j$ là $\mathrm{Cov}(\mathbf{1}_{R_i},\mathbf{1}_{R_j}) = q_i q_j/4 > 0$. Công thức chính xác phải điều kiện hóa theo từng điểm (hoặc từng lớp đối xứng) $x\in\mathcal{X}$ trước rồi mới lấy trung bình cuối cùng:
+\begin{equation}
+\overline{P}_b^{\rm exact} = \frac{1}{M}\sum_{x\in\mathcal{X}} \sum_{C_D} \left[\prod_{i\in C_D}\bigl(1-S_i(x)\bigr)\prod_{j\notin C_D} S_j(x)\right] B_D(C_D \mid x),
+\label{eq:ext3_exact}
+\end{equation}
+trong đó $S_i(x)$ được tính dạng đóng cho cả PAM và QAM (nhờ tách $Q^2$ sang tích phân góc $\pi/4$ trong \texttt{rayleigh\_df\_ber.m} với tùy chọn \texttt{"symbol"}).
+
+\figfull{ext3_relerr}{Mở rộng 3: Sai số tương đối $(\overline{P}_b^{\rm (1)} - \overline{P}_b^{\rm exact})/\overline{P}_b^{\rm exact}$ [\%] của phương trình (1) trên dải $0$--$30$ dB cho sáu cấu hình điều chế khác nhau ($\lambda_0=1,\;\lambda_{1,i}=2,\;\lambda_{2,i}=3$).}{fig:ext3_relerr}
+
+Hình~\ref{fig:ext3_relerr} chỉ ra một đặc điểm đáng chú ý: sai lệch của phương trình (1) luôn mang dấu \textbf{âm} (đánh giá thấp BER thực) và \emph{không tắt đi khi SNR tăng cao}! Với 4-PAM ($N=3$), thiên lệch đạt cực đại $-6{,}23\%$ tại 10 dB và vẫn duy trì ở mức $-5{,}85\%$ tại 30 dB; với 8-PAM ($N=3$) là $-4{,}25\%$ đến $-3{,}71\%$; với 16-PAM ($N=3$) là $-2{,}53\%$ đến $-2{,}04\%$; với 16-QAM ($N=2$) là $-3{,}38\%$ đến $-3{,}35\%$; với 64-QAM ($N=4$) là $-3{,}20\%$ đến $-2{,}91\%$. Riêng 4-QAM ($N=2$) có sai lệch bằng đúng $0{,}00\%$ trên toàn dải SNR đúng như dự đoán lý thuyết.
+
+Để kiểm chứng thực nghiệm mà không bị sai lệch do quy tắc dừng thích nghi, nhóm chạy \texttt{model\_audit.m} với \textbf{cỡ mẫu cố định 5 triệu ký hiệu mỗi điểm} (10 triệu bit với 4-PAM, 20 triệu bit với 16-QAM) tại $5, 10, 15, 20$ dB ($N=3$). Kết quả trình bày trên Hình~\ref{fig:audit} và Bảng~\ref{tab:audit15}.
+
+\figwide{audit}{Mở rộng 3: Đối chứng cỡ mẫu cố định 5 triệu ký hiệu giữa công thức (1) (link-average SER) và công thức điều kiện theo ký hiệu \eqref{eq:ext3_exact} cho 4-PAM và 16-QAM ($N=3$). Thanh sai số biểu thị $\pm 1{,}96\,\widehat{\mathrm{SE}}$.}{fig:audit}
+
+\input{audit_summary}
+
+Kết quả đối chứng xác nhận rõ ràng: tại 15 dB, công thức (1) lệch so với Monte Carlo tới $5{,}91\,\mathrm{SE}$ (4-PAM) và $5{,}03\,\mathrm{SE}$ (16-QAM) --- bác bỏ ở mức ý nghĩa thống kê rất cao ($p < 10^{-6}$). Trong khi đó, công thức điều kiện hóa theo ký hiệu \eqref{eq:ext3_exact} kéo độ lệch về còn $1{,}68\,\mathrm{SE}$ và $0{,}13\,\mathrm{SE}$, đưa toàn bộ $8/8$ điểm kiểm chứng vào bên trong dải $\pm 1{,}96\,\widehat{\mathrm{SE}}$.
+
+\subsection{Mở rộng 4: Tối ưu vị trí đặt relay và liên kết với thiên lệch của công thức (1)}
+\label{sec:ext4}
+Các kịch bản gốc gán cố định $\lambda_0=1,\;\lambda_{1,i}=2,\;\lambda_{2,i}=3$. Trong mạng vô tuyến thực tế, độ lợi kênh trung bình suy hao theo khoảng cách với hệ số suy hao đường truyền $\alpha\in\{2,3,4\}$. Xét $N$ relay cùng đặt tại vị trí chuẩn hóa $d\in(0,1)$ trên đoạn thẳng nối nguồn $S$ (tại $0$) và đích $D$ (tại $1$):
+\begin{equation}
+\lambda_0 = 1, \qquad \lambda_{1,i} = d^{-\alpha}, \qquad \lambda_{2,i} = (1-d)^{-\alpha} \quad (i=1,\dots,N).
+\label{eq:ext4_pathloss}
+\end{equation}
+
+\subsubsection*{Dẫn xuất công thức tiệm cận SNR cao và nghiệm đóng cho $d^*$}
+Ở vùng SNR cao ($\rho \to \infty$), xét một chòm sao có xác suất lỗi ký hiệu AWGN $P_s(\gamma)$ và lỗi bit AWGN $P_b(\gamma)$. Khi $\mu_{1,i} = \rho d^{-\alpha}$ lớn, SER chặng 1 tiệm cận về
+\[
+S_i = \int_0^\infty P_s(\gamma)\frac{e^{-\gamma/\mu_{1,i}}}{\mu_{1,i}}\,d\gamma \sim \frac{A}{\rho}\,d^\alpha, \qquad A = \int_0^\infty P_s(x)\,dx.
+\]
+Tương tự, với $k$ relay tham gia thành công ($K = k+1$ nhánh độc lập tại đích gồm $S$ và $k$ nhánh $R_i\to D$), hàm mật độ xác suất của đầu ra SC tại $\gamma\to 0^+$ là
+\[
+f_{\gamma_{\rm SC}}(\gamma) = \frac{d}{d\gamma}\!\left[(1-e^{-\gamma/\mu_0})(1-e^{-\gamma/\mu_2})^k\right] \sim \frac{(k+1)\gamma^k}{\mu_0 \mu_2^k} = \frac{(k+1)\gamma^k}{\rho^{k+1}}\,(1-d)^{\alpha k}.
+\]
+Thay vào tích phân BER tại đích thu được $B_D(k) \sim c_{k+1}\,\rho^{-(k+1)}(1-d)^{\alpha k}$, với hằng số điều chế
+\begin{equation}
+c_K = K \int_0^\infty x^{K-1} P_b(x)\,dx \qquad (K=1,2,\dots,N+1).
+\label{eq:ext4_ck}
+\end{equation}
+Thay vào công thức xác suất toàn phần (1) và giữ số hạng bậc dẫn $\rho^{-(N+1)}$ (do mỗi hạng $\binom{N}{k}S_i^{N-k}B_D(k)$ tỉ lệ với $\rho^{-(N-k)-(k+1)}=\rho^{-(N+1)}$), BER đầu cuối tiệm cận về
+\begin{equation}
+\overline{P}_b(d) \sim \rho^{-(N+1)} \sum_{k=0}^{N} \binom{N}{k} A^{N-k} c_{k+1}\, d^{\alpha(N-k)} (1-d)^{\alpha k}.
+\label{eq:ext4_asym}
+\end{equation}
+Đặc biệt, với $N=1$, ta cần cực tiểu hóa $f(d) = A c_1 d^\alpha + c_2 (1-d)^\alpha$. Lấy đạo hàm $f'(d)=0$ thu được \textbf{nghiệm dạng đóng duy nhất}:
+\begin{equation}
+d^* = \frac{1}{1 + \left(\dfrac{A c_1}{c_2}\right)^{\!1/(\alpha-1)}}.
+\label{eq:ext4_dstar}
+\end{equation}
+
+\begin{table}[!htbp]
+\centering
+\caption{Các hằng số tiệm cận $A, c_1, c_2$, tỷ số $Ac_1/c_2$ và vị trí đặt relay tối ưu dạng đóng $d^*$ \eqref{eq:ext4_dstar} cho $N=1$.}
+\label{tab:ext4_const}
+\small
+\input{tables/ext4_const_vi}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{So sánh vị trí tối ưu tiệm cận \eqref{eq:ext4_asym} với tối ưu số chính xác \texttt{fminbnd} tại 10, 20, 30 dB và hệ số giảm BER so với trung điểm $d=0{,}5$ cho 4-QAM ($N=1,2,3$; $\alpha=2,3,4$).}
+\label{tab:ext4_dopt}
+\small
+\input{tables/ext4_dopt_vi}
+\end{table}
+
+Bảng~\ref{tab:ext4_const} và Bảng~\ref{tab:ext4_dopt} rút ra một kết luận vật lý trái ngược trực giác phổ biến: \textbf{trong mọi trường hợp đều có $Ac_1/c_2 < 1$ nên $d^* > 0{,}5$ --- tức là relay nên đặt gần đích $D$ hơn gần nguồn $S$!}
+\begin{itemize}
+\item Trong bài toán xác suất dừng (outage) của DF dùng MRC kinh điển, chặng $S\to R$ cần mạnh hơn nên $d^* < 0{,}5$. Ngược lại, ở đây bộ thu dùng \textbf{SC trên BER}: nhánh $S\to D$ có độ lợi nhỏ ($\lambda_0=1$), nên khi relay giải mã đúng, đầu ra SC hầu như luôn chọn nhánh $R\to D$; mặt khác hệ số $c_2$ của phép tính bậc hai theo $\gamma$ ở chặng 2 lớn hơn tích $Ac_1$ của chặng 1 ($Ac_1/c_2 \in [0{,}303;\,0{,}455]$). Vì vậy cần kéo relay lại gần đích để hạ mạnh lỗi chặng $R\to D$.
+\item Công thức tiệm cận \eqref{eq:ext4_asym} dự đoán $d^*$ cực kỳ chính xác ngay từ 10 dB (sai khác dưới $0{,}01$ so với tối ưu số \texttt{fminbnd}). Đặt relay tại $d^*$ thay vì trung điểm $d=0{,}5$ giúp giảm BER tại 20 dB tới \textbf{$1{,}25$--$1{,}40$ lần} ($N=1$), \textbf{$1{,}99$--$2{,}60$ lần} ($N=2$) và \textbf{$3{,}90$--$6{,}23$ lần} ($N=3$). Khi tăng $N$, $d^*$ càng dịch sát về phía đích ($0{,}77 \to 0{,}80$ với $\alpha=2$); khi $\alpha$ lớn, $d^*$ tiến dần về $0{,}5$ do phạt khoảng cách tăng nhanh theo lũy thừa $\alpha$.
+\end{itemize}
+
+\figwide{ext4_placement}{Mở rộng 4: (Trái) BER theo vị trí đặt relay $d$ cho 4-QAM, $N=2$, $\alpha\in\{2,3,4\}$ ở 10 dB (nét liền + MC) và 20 dB (nét đứt); (Phải) Liên kết với Mở rộng 3: thiên lệch tương đối của công thức (1) theo $d$ cho 16-QAM, $N=2$, $\alpha=3$, $\rho_{\rm DT}=15$ dB (đường lý thuyết điều kiện theo ký hiệu và 5 điểm MC với 20\,000 lỗi bit/điểm).}{fig:ext4}
+
+\subsubsection*{Liên kết bất ngờ giữa Mở rộng 4 và Mở rộng 3}
+Panel phải của Hình~\ref{fig:ext4} chỉ ra một tương tác sâu sắc khi kết hợp vị trí đặt relay với giả thiết trung bình SER của công thức (1) trên 16-QAM ($N=2, \alpha=3, 15$ dB):
+\begin{itemize}
+\item Khi relay đặt sát nguồn ($d=0{,}05$--$0{,}10$), chặng $S\to R$ có $\lambda_1 = d^{-3} \ge 10^3$ nên hầu như không bao giờ lỗi ($S_i(x)\approx 0$ cho mọi $x$). Tương quan giữa chặng 1 và chặng 2 biến mất, thiên lệch của công thức (1) chỉ là \textbf{$-0{,}0004\%$} tại $d=0{,}05$.
+\item Khi kéo relay về phía đích, chặng $S\to R$ yếu dần nên xác suất giải mã sai phụ thuộc mạnh vào lớp điểm biên/trong của 16-QAM. Thiên lệch âm tăng nhanh từ \textbf{$-2{,}53\%$} tại trung điểm $d=0{,}50$ lên \textbf{$-6{,}08\%$} ngay tại vị trí tối ưu $d^*=0{,}60$, và đạt tới \textbf{$-11{,}23\%$} khi $d=0{,}90$--$0{,}95$ (được xác nhận bởi 5 điểm Monte Carlo 20\,000 lỗi/điểm: $-2{,}24\%$ tại $d=0{,}5$, $-8{,}83\%$ tại $d=0{,}7$ và $-10{,}51\%$ tại $d=0{,}9$).
+\end{itemize}
+Như vậy, chính vùng vận hành tối ưu $d^* > 0{,}5$ lại là nơi công thức (1) đánh giá thấp BER mạnh hơn gấp $2{,}4$ lần so với cấu hình đối xứng $d=0{,}5$, nhấn mạnh vai trò thiết yếu của công thức điều kiện hóa theo ký hiệu \eqref{eq:ext3_exact}.

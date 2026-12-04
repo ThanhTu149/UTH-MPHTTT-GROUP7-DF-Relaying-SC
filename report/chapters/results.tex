@@ -1,0 +1,45 @@
+\section{Kết quả tái hiện bài báo gốc (Figs.~2--7)}
+\label{sec:results}
+
+Chương này trình bày kết quả tái hiện toàn bộ sáu kịch bản mô phỏng của Bao và Kong \cite{bao} đã tổng hợp ở Bảng~\ref{tab:scenarios}. Mọi hình trong chương đều vẽ đường lý thuyết từ bộ giải tích tích CDF $O(N)$ (đã xác nhận khớp chính xác công thức (1)--(28) sau hiệu chỉnh) cùng các marker từ mô phỏng Monte Carlo băng gốc độc lập.
+
+\subsection{Hiệu năng \texorpdfstring{$M$}{M}-PAM (Fig.~2) và \texorpdfstring{$M$}{M}-QAM vuông (Fig.~3)}
+Hình~\ref{fig:pam} và Hình~\ref{fig:qam} tái hiện tương ứng Fig.~2 và Fig.~3 của bài báo gốc trên dải SNR tổng $0$--$40$ dB.
+\figfull{fig2}{Tái hiện Fig.~2 của \cite{bao}: BER trung bình của 4/8/16-PAM với truyền trực tiếp ($N=0$) và chuyển tiếp DF--SC ($N=3,\,6$), $\lambda_0=1,\;\lambda_{1,i}=2,\;\lambda_{2,i}=3$.}{fig:pam}
+\figfull{fig3}{Tái hiện Fig.~3 của \cite{bao}: BER trung bình của 4/16/64-QAM vuông với $N=0,\,2,\,4$, $\lambda_0=1,\;\lambda_{1,i}=2,\;\lambda_{2,i}=3$.}{fig:qam}
+
+Ba quy luật vật lý nổi bật thể hiện rõ trên cả hai hình:
+\begin{enumerate}
+\item \textbf{Độ dốc phân tập $N+1$:} Đường truyền trực tiếp ($N=0$) suy giảm chậm theo tỷ lệ $\rho_{\rm DT}^{-1}$ (10 dB/thập kỷ), cần tới $37{,}0$ dB cho 4-PAM hoặc 16-QAM để đạt $\mathrm{BER}=10^{-4}$. Khi thêm relay, độ dốc tăng lên $N+1$, giúp giảm mạnh SNR yêu cầu: với 4-PAM tại $\mathrm{BER}=10^{-4}$, SNR giảm từ $37{,}0$ dB ($N=0$) xuống $17{,}1$ dB ($N=3$, tiết kiệm $19{,}9$ dB) và $15{,}9$ dB ($N=6$).
+\item \textbf{Hiệu ứng chia công suất và điểm cắt SNR thấp:} Vì tổng công suất cố định được chia đều $\rho=\rho_{\rm DT}/(N+1)$, tăng $N$ làm giảm công suất mỗi nút. Với 4-PAM tại 10 dB, $N=6$ có BER lý thuyết $9{,}85\times 10^{-3}$, cao hơn $9{,}36\times 10^{-3}$ của $N=3$; hai đường chỉ cắt nhau tại $\rho_{\rm DT}=10{,}71$ dB. Với 8-PAM và 16-PAM, ngưỡng cắt dịch dần sang phải thành $15{,}22$ dB và $20{,}07$ dB. Đáng chú ý, đường 8-PAM ($N=6$) còn cắt xuống dưới đường 4-PAM ($N=3$) tại $27{,}28$ dB --- cho thấy độ lợi phân tập cao hơn có thể bù hoàn toàn khoảng cách chòm sao ở SNR cao.
+\item \textbf{Hiệu quả công suất của $M$-QAM hai chiều:} So với $M$-PAM một chiều có cùng $M$, $M$-QAM vuông phân bố điểm trên hai trục vuông góc nên khoảng cách tối thiểu lớn hơn nhiều. Tại $\mathrm{BER}=10^{-4}$ và $N=4$, 16-QAM chỉ cần $16{,}8$ dB, thấp hơn nhiều so với 16-PAM ngay cả khi dùng $N=6$ ($24{,}8$ dB).
+\end{enumerate}
+
+\subsection{Hiệu năng \texorpdfstring{$M$}{M}-PSK (Fig.~4) và so sánh ba họ điều chế (Fig.~5)}
+Hình~\ref{fig:psk} tái hiện Fig.~4 ($M$-PSK với $N=3,4,5$) và Hình~\ref{fig:compare} tái hiện Fig.~5 (so sánh 4/16/64 của cả ba họ với $N=4$).
+\figfull{fig4}{Tái hiện Fig.~4 của \cite{bao}: BER trung bình của QPSK, 16-PSK và 64-PSK với $N=3,\,4,\,5$, $\lambda_0=1,\;\lambda_{1,i}=2,\;\lambda_{2,i}=3$.}{fig:psk}
+\figfull{fig5}{Tái hiện Fig.~5 của \cite{bao}: So sánh trực tiếp $M$-PAM, $M$-QAM vuông và $M$-PSK ở cùng $N=4$ và cùng mật độ bit $M\in\{4,16,64\}$.}{fig:compare}
+
+Ở $M$-PSK, các điểm chòm sao nằm trên đường tròn đơn vị với góc giữa hai điểm kề bằng $2\pi/M$, nên khoảng cách tối thiểu giảm nhanh theo $2\sin(\pi/M)$. Tại $\mathrm{BER}=10^{-4}$ với $N=4$, SNR yêu cầu tăng từ $12{,}8$ dB (QPSK) lên $20{,}3$ dB (16-PSK) và $30{,}1$ dB (64-PSK). Trên Hình~\ref{fig:compare}, đường QPSK và 4-QAM trùng khít hoàn toàn do hai chòm sao đẳng cấu về hình học lẫn nhãn Gray. Từ $M=16$ trở lên, thứ tự hiệu quả công suất là \textbf{$M$-QAM tốt nhất, kế đến $M$-PSK và sau cùng $M$-PAM}: ở $M=16, N=4$ tại $\mathrm{BER}=10^{-4}$, 16-QAM chỉ cần $16{,}8$ dB, lợi khoảng $3{,}5$ dB so với 16-PSK ($20{,}3$ dB) và gần $8{,}5$ dB so với 16-PAM. Bảng~\ref{tab:snr1e4} tổng hợp giá trị $\rho_{\rm DT}$ cần thiết tại $\mathrm{BER}=10^{-4}$ cho toàn bộ Figs.~2--4.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tổng SNR phát $\rho_{\rm DT}$ [dB] cần để đạt $\mathrm{BER}=10^{-4}$ trên Figs.~2--4 (nội suy log-tuyến tính từ lưới 1 dB; ``--'' là vượt quá 40 dB).}
+\label{tab:snr1e4}
+\small
+\input{tables/snr1e4_vi}
+\end{table}
+
+\subsection{Kênh i.i.d.\ vs i.n.d.\ (Fig.~6) và so sánh SC vs MRC (Fig.~7)}
+Hình~\ref{fig:gains} và Hình~\ref{fig:combining} tái hiện Fig.~6 và Fig.~7 của bài báo gốc.
+\figfull{fig6}{Tái hiện Fig.~6 của \cite{bao}: So sánh cấu hình i.i.d.\ ($\lambda=5$) và cấu hình i.n.d.\ ($\lambda_0=1$, $\lambda_1=(1{,}5;0{,}7;0{,}8)$, $\lambda_2=(0{,}5;1{,}3;1{,}2)$) với $N=3$.}{fig:gains}
+\figfull{fig7}{Tái hiện Fig.~7 của \cite{bao}: So sánh SC và MRC với $N=4$ trên cùng một vector độ lợi trung bình $\lambda\sim\mathcal{U}(0,1)$ (lưu trong \texttt{fig7\_lambda.csv}, seed 6388392).}{fig:combining}
+
+Ở Fig.~6, cụm đường i.i.d.\ thấp hơn cụm i.n.d.\ rất nhiều trên toàn dải SNR; tuy nhiên như Chương~\ref{sec:diagnostics} sẽ chứng minh định lượng, phần lớn khoảng cách này đến từ mức gain trung bình $5$ so với $1$ ($+6{,}99$ dB dịch ngang) chứ không riêng tính không đồng nhất. Ở Fig.~7, vì bài báo gốc chỉ nêu $\lambda\sim\mathcal{U}(0,1)$ mà không công bố giá trị cụ thể, nhóm sinh cố định một vector bằng seed \texttt{6388392} (chính là mã số IEEE của bài báo) và lưu trong \texttt{fig7\_lambda.csv} để cả SC và MRC so sánh công bằng trên đúng cùng tập tham số kênh. Với mọi tập relay hợp lệ $C_D$, SNR đầu ra MRC $\sum_{k\in C'_D}\gamma_k$ luôn không nhỏ hơn $\max_{k\in C'_D}\gamma_k$ của SC nên BER của MRC giảm rõ rệt mà vẫn giữ cùng bậc phân tập $N+1$. Tại 20 dB (Bảng~\ref{tab:mrc20}), MRC giảm BER của 16-QAM xuống còn $7{,}38\times 10^{-4}$ so với $3{,}12\times 10^{-3}$ của SC (cải thiện hơn $4{,}2$ lần).
+
+\subsection{Đánh giá định lượng độ khớp lý thuyết -- mô phỏng}
+Các Bảng~\ref{tab:pam15}, \ref{tab:mape} và \ref{tab:mrc20} tổng hợp mức sai lệch định lượng giữa đường lý thuyết và các điểm mô phỏng Monte Carlo trên cả sáu hình.
+
+\input{metrics}
+
+Trên 293 điểm đo đạt ít nhất 200 lỗi bit trải khắp Figs.~2--7, sai số phần trăm tuyệt đối trung bình (MAPE) nằm trong khoảng $2{,}47\%$--$4{,}87\%$. Điều thú vị là Fig.~4 ($M$-PSK) có MAPE thấp nhất ($2{,}47\%$), trong khi Fig.~2 ($M$-PAM) và Fig.~3 ($M$-QAM) có MAPE cao hơn ($4{,}87\%$ và $3{,}91\%$). Một phần đáng kể của độ chênh lệch này không phải nhiễu lấy mẫu ngẫu nhiên mà xuất phát từ thiên lệch hệ thống của giả thiết trung bình hóa SER theo chặng trong (1) đối với các chòm sao không đối xứng đỉnh --- hiện tượng sẽ được tách riêng và kiểm chứng chặt chẽ ở Mục~\ref{sec:ext3}.

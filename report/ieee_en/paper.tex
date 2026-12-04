@@ -1,0 +1,86 @@
+% IEEEtran measures Times NFSS shapes before fontspec sets the main font.
+% Supply safe Unicode shapes for the class measurements. Fontspec below selects the body face.
+\DeclareFontFamily{TU}{ptm}{}
+\DeclareFontShape{TU}{ptm}{m}{n}{<->ssub * lmr/m/n}{}
+\DeclareFontShape{TU}{ptm}{bx}{n}{<->ssub * lmr/bx/n}{}
+\DeclareFontShape{TU}{ptm}{m}{it}{<->ssub * lmr/m/it}{}
+\DeclareFontShape{TU}{ptm}{bx}{it}{<->ssub * lmr/bx/it}{}
+\documentclass[journal,a4paper,10pt]{IEEEtran}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmainfont{Times New Roman}
+\setmathfont{Cambria Math}[Scale=MatchLowercase]
+\setmathfont{Times New Roman}[range=up/{num,latin,Latin}]
+\setmathfont{Times New Roman Italic}[range=it/{latin,Latin}]
+\setmathfont{Times New Roman Bold}[range=bfup/{num,latin,Latin}]
+\usepackage{graphicx,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\graphicspath{{../../results/figures/}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\operatorname{Pr}}
+\newcommand{\hd}{d_{\mathrm{H}}}
+\newcommand{\Lap}{\mathcal{L}}
+\newcommand{\pairplots}[5]{%
+\begin{figure*}[!t]\centering
+\includegraphics[width=.49\textwidth]{#1.pdf}\hfill
+\includegraphics[width=.49\textwidth]{#2.pdf}
+\caption{\textbf{Left:} #3 \textbf{Right:} #4}\label{#5}
+\end{figure*}}
+\newcommand{\singleplot}[3]{%
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{#1.pdf}
+\caption{#2}\label{#3}
+\end{figure}}
+\renewcommand{\appendixname}{APPENDIX}
+\renewcommand{\refname}{REFERENCES}
+% Replace IEEEtran \scshape (not present in Windows Times New Roman) and provide a XeLaTeX-safe drop-cap.
+\newlength{\ieeeDropWd}
+\renewcommand{\IEEEPARstart}[2]{%
+  \settowidth{\ieeeDropWd}{\normalfont\fontsize{25pt}{25pt}\selectfont #1\hspace{0.18em}}%
+  \noindent\hangindent=\ieeeDropWd\hangafter=-2%
+  \smash{\llap{\raisebox{-1.08\baselineskip}[0pt][0pt]{\normalfont\fontsize{25pt}{25pt}\selectfont #1}\hspace{0.18em}}}%
+  \MakeUppercase{#2}%
+}
+\makeatletter
+\def\section{\@startsection{section}{1}{\z@}{1.5ex plus 1.5ex minus 0.5ex}%
+  {0.7ex plus 1ex minus 0ex}{\normalfont\normalsize\centering}}%
+\long\def\@makecaption#1#2{%
+  \ifx\@captype\@IEEEtablestring%
+    \footnotesize\bgroup\par\centering\@IEEEtabletopskipstrut%
+    {\normalfont\footnotesize #1}\\{\normalfont\footnotesize #2}\par\addvspace{0.5\baselineskip}\egroup%
+    \@IEEEtablecaptionsepspace%
+  \else%
+    \@IEEEfigurecaptionsepspace%
+    \setbox\@tempboxa\hbox{\normalfont\footnotesize {#1.}\nobreakspace\nobreakspace #2}%
+    \ifdim \wd\@tempboxa >\hsize%
+      \setbox\@tempboxa\hbox{\normalfont\footnotesize {#1.}\nobreakspace\nobreakspace}%
+      \parbox[t]{\hsize}{\normalfont\footnotesize\noindent\unhbox\@tempboxa#2}%
+    \else%
+      \hbox to\hsize{\normalfont\footnotesize\hfil\box\@tempboxa\hfil}%
+    \fi%
+  \fi}
+\makeatother
+\markboth{COMMUNICATION SYSTEM SIMULATION --- GROUP 7 FINAL PROJECT (UTH), 2026}%
+{LE THI THUONG \textit{et al.}: BIT ERROR RATE OF DECODE-AND-FORWARD RELAYING OVER RAYLEIGH FADING CHANNELS}
+\begin{document}
+\title{Bit Error Rate of Selective Decode-and-Forward\\ Relaying over Rayleigh Fading Channels}
+\author{Le~Thi~Thuong,~Tran~Phu~Thien,~Le~Thanh~Tu,~Nguyen~Dinh~Minh~Nhut,~and~Bui~Dinh~Bao%
+\thanks{Le Thi Thuong (Student ID: 051306014319, Group Leader), Tran Phu Thien (051206005184), Le Thanh Tu (049206004778), Nguyen Dinh Minh Nhut (075206016135), and Bui Dinh Bao (066206006907) form Group~7 of the Communication System Simulation course (012012500803), University of Transport Ho Chi Minh City (UTH), Ho Chi Minh City, Vietnam. Advisor: Vo Tan Sang.}}
+\maketitle
+
+\begin{abstract}
+This paper reproduces, audits, and extends the average bit error rate (BER) analysis of selective decode-and-forward (DF) cooperative relaying with selection combining (SC) over Rayleigh fading channels following Bao and Kong. Under a fixed total transmit signal-to-noise ratio (SNR) budget divided equally across $N+1$ nodes, the destination employs either SC or maximal-ratio combining (MRC). The output SNR distribution is derived from the relay decoding set and paired with exact Hamming-weight error kernels for Gray-mapped $M$-PAM, square $M$-QAM, and $M$-PSK constellations. We cross-check the closed-form alternating expansion against a numerically stable $O(N)$ product cumulative distribution function (CDF) integral and full baseband Monte Carlo simulations in MATLAB R2026b, while resolving three printed/proof issues in the original paper ($M$-QAM $V_u,V_v$ indexing, $M$-PSK $\cos\theta_L^u$ misprint, and the $\varphi>\pi/2$ gap in $I_4$). All six benchmark scenarios (Figs.~2--7) are faithfully reproduced alongside four extended studies: BER-minimizing relay count selection, semi-analytical and simulated frame-level CRC forwarding, a fixed-sample-size audit of shared-symbol correlation, and optimal relay placement $d\in(0,1)$ under distance path loss $d^{-\alpha}$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bit error rate (BER), cooperative diversity, decode-and-forward (DF), Gray mapping, maximal-ratio combining (MRC), Monte Carlo simulation, Rayleigh fading, selection combining (SC).
+\end{IEEEkeywords}
+
+\input{system}
+\input{analysis}
+\input{evaluation}
+\input{discussion}
+\input{../references}
+\end{document}

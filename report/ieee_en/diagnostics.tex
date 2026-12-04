@@ -1,0 +1,55 @@
+\section{GAIN-BUDGET VERIFICATION AND NUMERICAL STABILITY}
+\subsection{Decoupling Mean Link Gain from Channel Dissimilarity}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.92\textwidth]{gain_matched.pdf}
+\caption{Re-evaluation of Fig.~6 \cite{bao} with equal average gain $\overline{\lambda}=1$ across all seven links. Right: ratio of i.n.d. BER to matched i.i.d. BER.}
+\label{p:matched}
+\end{figure*}
+The i.i.d. and i.n.d. curves in Fig.~6 of \cite{bao} differ in two confounded respects: link uniformity and overall channel budget, since the i.i.d. mean gain $\lambda=5$ exceeds every element of the i.n.d. vector. To isolate channel dissimilarity alone, we construct a matched baseline $(\lambda_0,\lambda_{1i},\lambda_{2i})=(1,1,1)$. Because the seven link gains in Fig.~6's i.n.d. vector sum to 7, both profiles share an identical network-wide average gain of 1 while holding power allocation, modulation, $N=3$, and SC unchanged.
+
+Scaling every link gain by a common constant $c>0$ multiplies all average first-hop and second-hop SNRs $\mu_i$ by $c$, which is mathematically equivalent to shifting total $E_b/N_0$ horizontally by $10\log_{10}c$ dB. For $c=5$,
+\begin{equation}
+ P_b^{(\lambda=5)}(x)=P_b^{(\lambda=1)}(x+6.9897\ldots),
+ \label{p:shift}
+\end{equation}
+where $x$ denotes total $E_b/N_0$ in dB. Automated tests verify identity \eqref{p:shift} across the entire grid for PAM, QAM, and PSK, proving that nearly all of Fig.~6's visual separation stems from the $6.99$ dB gain-budget shift rather than channel dissimilarity.
+
+\begin{table}[!t]
+\caption{BER RATIO (I.N.D. / I.I.D.) UNDER MATCHED MEAN GAIN $\overline{\lambda}=1$}
+\label{p:matchedratio}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Modulation & 5 dB & 15 dB & 25 dB\\
+\midrule
+16-PAM & 1.006 & 1.032 & 1.166\\
+16-QAM & 1.028 & 1.171 & 1.359\\
+16-PSK & 1.017 & 1.080 & 1.279\\
+\bottomrule
+\end{tabular}
+\end{table}
+In Fig.~\ref{p:matched}, matching the mean gain draws each curve pair closely together, and Table~\ref{p:matchedratio} quantifies the residual dissimilarity penalty via BER ratios. For 16-QAM at 15 dB, BER rises from $5.259\times 10^{-3}$ (matched i.i.d.) to $6.156\times 10^{-3}$ (i.n.d.), a factor of $1.171$ (rising to $1.359$ at 25 dB, corresponding to $0.34\text{--}0.37$ dB horizontal penalty). Strengthening one link does not fully offset weakening another because first-hop decoding thresholds and destination maximum selection interact nonlinearly. Note that Fig.~6's i.n.d. vector also preserves unit mean within each hop group ($\lambda_0=1$, mean $\lambda_1=1$, mean $\lambda_2=1$), though specific hop-to-hop pairings still affect BER; a broader statistical study could sample random fixed-mean vectors to characterize the BER distribution.
+
+\subsection{Local Diversity Slope and Deep-Tail Numerical Stability}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.92\textwidth]{sc_tail.pdf}
+\caption{Numerical stability audit for 4-PAM. Left: local diversity slope of the product-CDF BER curve (dotted lines show asymptotic orders 1, 4, 7). Right: relative error of the alternating closed-form expansion versus product CDF.}
+\label{p:tail}
+\end{figure*}
+On the 1 dB analytical grid ($\Delta=1$ dB), the finite-SNR effective diversity slope at $x$ dB is estimated by
+\begin{equation}
+ \widehat d(x)=-10\,
+ \frac{\log_{10}\overline P_b(x)-\log_{10}\overline P_b(x-\Delta)}
+ {\Delta}.
+\end{equation}
+If $\overline P_b\propto\rho_{\rm DT}^{-d}$, then $\widehat d(x)\to d$ as $x$ increases, whereas finite-SNR slopes reflect modulation spacing, link gains, and incomplete relay decoding. Fig.~\ref{p:tail} (left) tracks $\widehat d(x)$ for $N=0,3,6$ against their asymptotic limits $1,4,7$. Reliable slope diagnostics in deep-BER regimes require verifying numerical stability of the BER evaluator first.
+
+The closed-form expansion in Appendix~A sums $2^{N+1}-1$ alternating terms (127 terms at $N=6$). As SNR grows, the true BER becomes orders of magnitude smaller than individual summands, causing catastrophic floating-point cancellation even when each individual kernel $1-r$ is rationalized. Conversely, evaluating $F_{\rm SC}$ via the non-negative product in \eqref{p:cdf} preserves physical tail decay without subtracting nearly equal numbers at the distribution level.
+
+Both solvers implement the exact same mathematical expression; any divergence in Fig.~\ref{p:tail} (right) is purely numerical. Adopting the product-CDF solver for all primary results rests on three verifications: exact agreement with the closed form at moderate SNR, strict positivity and monotonicity at high SNR, and convergence of local diversity slope to $N+1$.
+
+At $N=6$, the relative discrepancy between the closed-form expansion and the product-CDF integral grows from $9.79\times 10^{-11}$ at 20 dB to $2.43\times 10^{-5}$ at 30 dB. By 40 dB, the alternating expansion evaluates to $4.34\times 10^{-19}$---nearly $9.66\times$ larger than the stable product-CDF value of $4.49\times 10^{-20}$, whose local diversity slope reaches $6.98$ (approaching the theoretical asymptote $7$). Although $40$ dB lies far beyond the error budget of direct Monte Carlo simulation, this extreme tail cleanly demonstrates both catastrophic cancellation and asymptotic diversity convergence.
+
+Together, these two diagnostics serve complementary roles: gain normalization clarifies the physical interpretation of Fig.~6 \cite{bao}, while diversity-slope and cancellation checks validate analytical accuracy in rare-event regimes unreachable by brute-force simulation.

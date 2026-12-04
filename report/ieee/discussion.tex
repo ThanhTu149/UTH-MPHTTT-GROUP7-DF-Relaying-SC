@@ -1,0 +1,98 @@
+\section{CÁC KHẢO SÁT BỔ SUNG}
+\subsection{Tìm số relay tối ưu theo BER}
+\singleplot{ext1}{Tối thiểu hóa BER trong miền \(0\le N\le8\). Trái là 16-QAM, phải là bản đồ số relay tối ưu.}{p:optimal}
+Để giữ công bằng với Figs. 2--5, thí nghiệm chọn \(N\) với cùng số bit trên ký hiệu và cùng tổng công suất danh định. Với mỗi \((M,\rho_{\rm DT})\),
+\begin{equation}
+ N^\star=\arg\min_{0\le N\le8} \overline P_b(M,N,\rho_{\rm DT}).
+\end{equation}
+Nếu có cùng BER trong tập dữ liệu, chọn số relay nhỏ hơn trước. Quét sáu mức SNR từ 5 đến 30 dB và bảy cấu hình điều chế. Đồ thị bên trái của Hình~\ref{p:optimal} cho thấy đường theo \(N\) của 16-QAM, còn bản đồ bên phải giữ kết quả cho tất cả cấu hình. Ví dụ, 16-QAM tại 5 dB có tối ưu \(N=2\) và tăng lên \(N=7\) tại 15 dB. Giải chính xác điểm cắt \(N=3\) với \(N=6\) bằng \texttt{fzero} cho \(10{,}71\) dB (4-PAM), \(15{,}22\) dB (8-PAM) và \(20{,}07\) dB (16-PAM); ngoài ra 8-PAM (\(N=6\)) cắt xuống dưới 4-PAM (\(N=3\)) tại \(27{,}28\) dB. Giá trị biên \(N=8\) chỉ khẳng định tối ưu trong miền đã khảo sát; thiết kế thực tế cần cân nhắc thêm thông lượng trên khe TDMA và chi phí mạch.
+
+\subsection{Phát hiện lỗi lý tưởng theo khung}
+\singleplot{ext2}{Lý thuyết bán giải tích (đường cong) và Monte Carlo (marker) với \(L=1,10,100\), 16-QAM và 16-PSK trên fading khối.}{p:frame}
+Với \(L>1\), mỗi hàng mô phỏng có \(L\) ký hiệu và cùng một độ lợi cho mỗi liên kết. Relay kiểm tra tất cả ký hiệu trong một hàng, rồi phát cả hàng hoặc giữ im lặng. Ở SNR chặng đầu cố định \(\gamma\), nếu nguồn phát độc lập từng ký hiệu đều,
+\begin{equation}
+ \Prb(A_i=1\mid\gamma)=[1-P_s(\gamma)]^L .
+\end{equation}
+Qua fading chung trong khung, xác suất thành công là \(\E_\gamma[(1-P_s(\gamma))^L]\). Ngược lại, lấy \((1-\E P_s)^L\) tương ứng với các lần fading độc lập. Hai biểu thức chỉ trùng trong một số trường hợp riêng. Với \(L>1\), hàm \(u^L\) lồi trên \([0,1]\), nên theo Jensen, xác suất đúng với một gain cố định trong khung không nhỏ hơn lũy thừa của xác suất đúng đã lấy trung bình. Tuy nhiên, lỗi xảy ra theo cụm trong các khung fading sâu. So sánh BER cần giữ cả cơ chế fading lẫn cách quyết định của relay.
+
+Đối với PAM và QAM, toàn bộ chuỗi nguồn còn là biến chung ở nhiều chặng đầu. Bằng cách thay xác suất lỗi khung bán giải tích \(F_i(L)=1-\E_\gamma[(1-P_s(\gamma))^L]\) vào tích CDF \eqref{p:cdf}, đường lý thuyết trên Hình~\ref{p:frame} khớp sát với mô phỏng Monte Carlo trên cả ba chiều dài khung \(L\in\{1,10,100\}\). Tại \(\mathrm{BER}=10^{-5}\), tăng chiều dài khung từ \(L=1\) lên \(L=10\) và \(L=100\) gây tổn thất SNR lần lượt là \(1{,}8\) dB và \(3{,}3\)--\(3{,}4\) dB cho cả 16-QAM lẫn 16-PSK mà vẫn bảo toàn bậc phân tập \(N+1=4\). Mô hình lý tưởng chưa chứa xác suất CRC lọt lỗi, số bit CRC, tái truyền hoặc độ trễ.
+
+\subsection{Tác động của ký hiệu phát chung}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.84\textwidth]{audit.pdf}
+\caption{Phép đối chứng độc lập theo ký hiệu phát tại \(N=3\). Monte Carlo cố định 5 triệu ký hiệu mỗi điểm, thanh sai số là \(\pm1{,}96\) SE.}
+\label{p:audit}
+\end{figure*}
+Trong Hình~\ref{p:audit}, 4-PAM có hai lớp biên và trong. Lấy \(u=\E Q(\sqrt{0{,}8\gamma_{1i}})\) trên một chặng đầu. SER của lớp biên là \(u\), còn lớp trong là \(2u\). Với hai relay có các giá trị \(u_i,u_j\), hiệp phương sai xác suất kích hoạt do lớp ký hiệu chung là \(u_i u_j/4\). Phương trình này thu bằng cách lấy trung bình tích của hai xác suất \(1-u\) và \(1-2u\) trên hai lớp đồng xác suất, rồi trừ tích trung bình. Vì thế việc dùng \eqref{p:set} với mỗi SER đã bình quân làm mất phần hiệp phương sai. Với một relay, hiệp phương sai giữa các relay biến mất, nhưng BER đích vẫn có thể phụ thuộc lớp ký hiệu đang được hỗ trợ.
+
+Trong mô hình theo ký hiệu, lớp biên dùng trọng số Hamming \((1,1,-1)\), lớp trong dùng \((2,1,0)\). Trước khi lấy trung bình ở đích, giữ riêng xác suất relay và trọng số của từng lớp. Khi \(M=16\) với QAM vuông, lớp điểm được xác định bởi vị trí trên hai trục. Điểm góc có \(b_i=b_j=1\), điểm trên cạnh có một trục trong và lớp điểm trong có \(b_i=b_j=2\). Các lớp có SER khác nhau dù cùng chuẩn hóa \(E_s=1\). Nhóm dùng bốn giá trị SNR cho mỗi họ, cùng \(N=3\), và hai lý thuyết chia sẻ cùng thiết lập kênh.
+
+\begin{table}[!t]
+\caption{ĐỐI CHỨNG THEO KÝ HIỆU PHÁT Ở 15 DB}
+\label{p:auditdata}
+\centering
+\input{../tables/audit15}
+\end{table}
+\input{../tables/audit_text}
+SE được tính từ lỗi bit theo mỗi khung độc lập. Với một ký hiệu trong khung, vẫn giữ được tương quan giữa các bit trong ký hiệu. Cỡ mẫu cố định cũng tránh việc dừng sớm khi dao động ngẫu nhiên vừa vượt ngưỡng lỗi. Thanh \(\pm1{,}96\) SE là khoảng xấp xỉ theo chuẩn. Khảo sát mở rộng trên dải \(0\)--\(30\) dB cho thấy thiên lệch âm của \eqref{p:set} không tắt đi ở SNR cao (duy trì \(-5{,}85\%\) với 4-PAM, \(-3{,}35\%\) với 16-QAM và \(-2{,}91\%\) với 64-QAM tại 30 dB), trong khi bằng đúng \(0\%\) với 4-QAM.
+
+\subsection{Vị trí đặt relay tối ưu và liên kết với thiên lệch ký hiệu chung}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.88\textwidth]{ext4_placement.pdf}
+\caption{\textbf{Trái:} BER theo vị trí đặt relay \(d\in(0,1)\) với 4-QAM, \(N=2\), \(\alpha\in\{2,3,4\}\) ở 10 dB (nét liền + MC) và 20 dB (nét đứt). \textbf{Phải:} Sai số tương đối của công thức (1) theo \(d\) cho 16-QAM, \(N=2\), \(\alpha=3\), 15 dB (đường lý thuyết theo ký hiệu và MC 20\,000 lỗi/điểm).}
+\label{p:ext4}
+\end{figure*}
+Xét \(N\) relay đặt tại vị trí chuẩn hóa \(d\in(0,1)\) trên đoạn \(S\)--\(D\) theo mô hình suy hao khoảng cách \(\lambda_0=1\), \(\lambda_{1i}=d^{-\alpha}\), \(\lambda_{2i}=(1-d)^{-\alpha}\) với \(\alpha\in\{2,3,4\}\). Ở vùng SNR cao (\(\rho\to\infty\)), \(S_i\sim A d^\alpha/\rho\) và \(B_D(k)\sim c_{k+1}(1-d)^{\alpha k}/\rho^{k+1}\) với \(A=\int_0^\infty P_s(x)\,\mathrm dx\) và \(c_K=K\int_0^\infty x^{K-1}P_b(x)\,\mathrm dx\), cho biểu thức tiệm cận:
+\begin{equation}
+ \overline P_b(d)\sim \rho^{-(N+1)}\sum_{k=0}^{N}\binom{N}{k}A^{N-k}c_{k+1}\,d^{\alpha(N-k)}(1-d)^{\alpha k}.
+ \label{p:ext4_asym}
+\end{equation}
+Với \(N=1\), cực tiểu hóa \eqref{p:ext4_asym} cho nghiệm đóng duy nhất:
+\begin{equation}
+ d^* = \left[1 + \left(\frac{Ac_1}{c_2}\right)^{\!1/(\alpha-1)}\right]^{-1}.
+ \label{p:ext4_dstar}
+\end{equation}
+Vì \(Ac_1/c_2 < 1\) cho mọi điều chế khảo sát (\(0{,}303\) ở 4-QAM, \(0{,}455\) ở 16-QAM, \(0{,}369\) ở 16-PSK), ta luôn có \textbf{\(d^* > 0{,}5\)}: relay nên đặt gần đích \(D\) hơn nguồn \(S\) để giảm lỗi chặng \(R_i\to D\) vốn chi phối đầu ra SC. Bảng~\ref{p:ext4_tab} cho thấy \eqref{p:ext4_asym} khớp tối ưu số \texttt{fminbnd} trong phạm vi \(0{,}01\) ngay từ 10 dB và giảm BER tới \(6{,}23\) lần so với trung điểm \(d=0{,}5\) (4-QAM, \(N=3, \alpha=2\), 20 dB). Đáng chú ý, trên Hình~\ref{p:ext4} (phải), khi dịch relay về phía đích, chặng \(S\to R\) yếu dần khiến thiên lệch của \eqref{p:set} trên 16-QAM tăng mạnh từ \(-0{,}0004\%\) (\(d=0{,}05\)) và \(-2{,}53\%\) (\(d=0{,}50\)) lên \(-6{,}08\%\) tại vị trí tối ưu \(d^*=0{,}60\) và \(-11{,}23\%\) gần đích (\(d=0{,}95\), xác nhận bằng MC 20\,000 lỗi/điểm).
+
+\begin{table}[!t]
+\caption{VỊ TRÍ ĐẶT RELAY TỐI ƯU \(d^*\) VÀ HỆ SỐ GIẢM BER (4-QAM)}
+\label{p:ext4_tab}
+\centering
+\setlength{\tabcolsep}{4pt}
+\input{../tables/ext4_dopt_vi}
+\end{table}
+
+\input{diagnostics}
+\section{KẾT LUẬN}
+Bài viết tái hiện, hiệu chỉnh và mở rộng khung phân tích BER cho mạng chuyển tiếp DF--SC của Bao và Kong trên kênh fading Rayleigh. Ba vấn đề bản in gốc (chỉ số \(V_u,V_v\), lỗi \(\cos\theta_L^u\) và miền góc tù của \(I_4\)) đã được chứng minh và kiểm chứng định lượng, đồng thời công thức tích CDF \(O(N)\) loại bỏ hoàn toàn triệt tiêu số học ở đuôi 40 dB (bảo toàn độ dốc \(6{,}98\approx 7\) tại BER \(4{,}49\times10^{-20}\)). Bốn mở rộng chỉ ra: (i) số relay tối ưu dịch theo SNR với các điểm cắt cụ thể; (ii) CRC theo khung \(L\in\{10,100\}\) gây tổn thất \(1{,}8\)--\(3{,}4\) dB ở \(10^{-5}\) nhưng giữ nguyên phân tập và khớp tốt lời giải bán giải tích; (iii) điều kiện hóa theo ký hiệu chung xóa bỏ thiên lệch \(2\)--\(6\%\) của (1) trên PAM/QAM; và (iv) dưới suy hao \(d^{-\alpha}\), relay nên đặt gần đích hơn nguồn (\(d^*>0{,}5\), giảm BER tới \(6{,}23\times\)), đồng thời chính vùng \(d^*\) này khuếch đại thiên lệch của (1) lên \(-6{,}1\%\) đến \(-11{,}2\%\). Các hướng phát triển tiếp theo gồm tối ưu đồng thời công suất--vị trí, xét lỗi CSI, fading tương quan và thông lượng hữu ích theo khe TDMA.
+
+\appendices
+\section{HẠT NHÂN ĐÓNG CHO MỘT NHÁNH MŨ}
+Khi \(\gamma\) có trung bình \(\mu\), lấy kỳ vọng trong \eqref{p:kernel} cho
+\begin{align}
+  \overline G_\beta
+  &=\frac1\pi\int_0^\beta \frac{\sin^2t}{A+\sin^2t}\,\mathrm dt,\qquad A=a\mu\\
+  &=\frac{\beta-r\,\operatorname{atan2}(\sin\beta,r\cos\beta)}{\pi},
+  \qquad r=\sqrt{\frac{A}{1+A}}.
+  \label{p:j}
+\end{align}
+Để suy ra dòng thứ hai, tách phần tích phân bằng một trừ \(A/(A+\sin^2t)\). Dùng \(u=\tan t\) cho nửa khoảng dưới \(\pi/2\). Tích phân phần trừ là \(r\arctan(u/r)\), sau đó dùng nhánh \(\operatorname{atan2}\) qua \(\pi/2\). Tại \(\beta=\pi/2\), kết quả bằng \((1-r)/2\). Có thể tính \(1-r\) bằng nghịch đảo của \(1+A+\sqrt{A(1+A)}\).
+
+Thay mỗi mật độ mũ trong khai triển SC bằng \eqref{p:j} với \(\mu=1/\alpha_J\) cho biểu thức đóng cho tất cả các hạt nhân. Dạng đóng dễ kiểm tra riêng các trường hợp đối xứng. Khi BER nhỏ, các hạng gần nhau có dấu trái ngược. Cách tính tích CDF trong \eqref{p:sc} tránh cộng đan dấu trong phân bố SNR. Trọng số Hamming có dấu vẫn được giữ để tính đúng BER của từng chòm sao.
+
+\section{BẬC PHÂN TẬP Ở SNR CAO}
+Với \(z>0\) cố định, \(1-e^{-z/\mu_i}\) tỉ lệ với \(1/\rho\) khi \(\rho\) lớn. SER của một chặng Rayleigh cũng tỉ lệ với \(1/\rho\) vì biến đổi mũ trong biểu diễn góc bậc một theo \(1/\mu\). Do đó mỗi \(F_i(z)\) trong \eqref{p:cdf} có bậc \(1/\rho\). Nhân với nhánh trực tiếp cho bậc \(\rho^{-(N+1)}\). Kết quả đúng theo từng lớp ký hiệu hữu hạn với độ lợi dương.
+
+Với \(N+1\) thành phần không âm, \(\max_j\gamma_j\le\sum_j\gamma_j\le(N+1)\max_j\gamma_j\). Ghép hai bất đẳng thức cho xác suất ngắt MRC nằm giữa xác suất ngắt SC tại \(z/(N+1)\) và \(z\). Cả hai cận có bậc \(N+1\). BER có cùng bậc vì xác suất lỗi có cận trên dạng hàm mũ và vẫn dương trên khoảng SNR thu nhỏ hữu hạn. Với \(N\) cố định, \(\rho_{\rm DT}\) chỉ sai khác \(\rho\) bởi hệ số \(N+1\) nên không đổi bậc. Hai bộ kết hợp có thể khác hệ số nhưng cùng bậc phân tập trong mô hình này.
+
+\section{THÔNG SỐ LẶP LẠI VÀ CÁCH ĐỌC CSV}
+Trong MATLAB, thêm thư mục \texttt{tests} vào đường dẫn. Gọi \texttt{check\_project} để kiểm tra công thức, sau đó dùng \texttt{run\_all('full')} để tạo lại số liệu. Cấu hình từng Fig. được lưu trong mô-đun tạo kịch bản. Mảng đầu vào độ lợi có thứ tự \([\lambda_0,\lambda_{11},\ldots,\lambda_{1N},\lambda_{21},\ldots,\lambda_{2N}]\). Có thể giới hạn một tập hình và dựng lại PDF từ CSV. Cột seed thuộc từng điểm, nhờ vậy không phụ thuộc thứ tự duyệt các kịch bản.
+
+Với \(F\) khung, lỗi theo khung là \(C_f\) trên \(kL\) bit. Đặt \(U_f=C_f/(kL)\), \(\widehat P_b=F^{-1}\sum_f U_f\). SE theo khung là
+\begin{equation}
+ \widehat{\mathrm{SE}}(\widehat P_b)=
+ \sqrt{\frac{\sum_f(U_f-\widehat P_b)^2}{F(F-1)}} .
+\end{equation}
+Đây là ước lượng khi cỡ mẫu cố định. Các điểm chạy thích nghi ghi SE để tham khảo độ dao động. Cột số lỗi, số bit và số khung cho phép đọc cùng kết quả. Ví dụ, với 30 triệu ký hiệu 4-PAM, BER \(10^{-7}\) chỉ cho kỳ vọng 6 bit sai. Vì vậy đường giải tích có thể xuống thấp hơn nhiều so với giới hạn đo đáng tin cậy bằng mô phỏng thông thường.

@@ -1,0 +1,79 @@
+\section{INTRODUCTION}
+\IEEEPARstart{W}{ireless} single-hop links are susceptible to severe deep fading even when the nominal transmit power remains constant. Distributed relay nodes form a virtual antenna array that provides the destination with multiple independently faded copies of the source signal \cite{laneman,nosratinia}. Among cooperative protocols, selective decode-and-forward (DF) relaying avoids the noise amplification inherent to amplify-and-forward (AF) schemes while preventing error propagation from fixed DF relaying \cite{laneman}. At the receiver, maximal-ratio combining (MRC) achieves optimal SNR combining but requires accurate amplitude and phase estimation across all active branches, which can inject additional noise when low-SNR links are poorly estimated \cite{kuhn}. Consequently, selection combining (SC) offers a low-complexity hardware alternative well suited to wireless sensor networks \cite{bao,hu}.
+
+Prior studies established closed-form outage probability and BER expressions for multi-relay DF networks using MRC over independent non-identically distributed (i.n.d.) Rayleigh fading channels \cite{lee,beaulieu}, as well as outage probability analysis for DF relaying with SC \cite{hu}. Bao and Kong \cite{bao} extended this line of work by deriving exact closed-form BER expressions for DF--SC networks with an arbitrary number of relays $N$ across $M$-PAM, square $M$-QAM, and $M$-PSK constellations over both i.n.d. and independent identically distributed (i.i.d.) channels, and benchmarking SC against MRC \cite{lee}. However, when the total transmit SNR budget across the network is held fixed, adding more relays reduces the per-node transmit power, creating a pronounced trade-off between spatial diversity gain and source--relay decoding reliability.
+
+This study addresses three core technical questions. First, how should the analytical pipeline from relay decoding probabilities to end-to-end destination BER be formulated numerically to prevent floating-point catastrophic cancellation at high SNR? Second, are the quantitative trends in Figs.~2--7 of \cite{bao} confirmed by full baseband Monte Carlo simulation in MATLAB R2026b with explicit random seeds and stopping criteria, and which printed notational discrepancies require correction prior to implementation? Third, how can the modeling gap between pre-averaging the source--relay SER before forming the decoding set and conditioning on a shared transmitted symbol $X$ across all relays be cleanly isolated from Monte Carlo sampling variance?
+
+The MATLAB implementation is structured into independent modules covering constellation geometry, fading channels, destination combiners, analytical evaluators, and scenario drivers. Every simulated data point is stored together with exact bit-error counts, sample counts, and frame-level standard errors to ensure complete reproducibility. Throughout this paper, performance is evaluated in terms of average BER per source bit without converting into effective spectral efficiency across TDMA time slots.
+
+\section{SYSTEM MODEL AND NORMALIZATION}
+\subsection{Channel Model and Time-Slot Allocation}
+The cooperative network consists of one source $S$, one destination $D$, and $N$ relays $R_i$ ($i=1,\ldots,N$). During time slot~1, the source broadcasts symbol $X$ to all relays and the destination simultaneously. Each relay is assigned an orthogonal slot $i+1$ and retransmits only if it decodes $X$ without error. Let $C$ denote the set of successfully decoding relays and $D_C=\{0\}\cup C$, where index $0$ represents the direct $S\to D$ link. When $C=\emptyset$, the destination relies solely on the direct branch. Fig.~\ref{p:system} illustrates the multi-slot transmission topology.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=7mm,
+  s/.style={draw,rounded corners=2pt,minimum width=13mm,minimum height=6mm}]
+\node[s] (a) {\(S\)};
+\node[s,right=of a] (b) {\(R_i\)};
+\node[s,right=of b] (c) {\(D\)};
+\draw[->] (a)--node[above]{\scriptsize 1}(b);
+\draw[->] (b)--node[above]{\scriptsize \(i+1\)}(c);
+\draw[->] (a.south) to[bend right=27] node[below]{\scriptsize 1}(c.south);
+\end{tikzpicture}
+\caption{System transmission model. Arrow labels denote orthogonal time slots.}
+\label{p:system}
+\end{figure}
+
+Each link coefficient $h$ follows an independent zero-mean circularly symmetric complex Gaussian distribution $\mathcal{CN}(0,\lambda)$, so the channel power gain $g=|h|^2$ is exponentially distributed with mean $\lambda$. The three link-group mean gains are denoted $\lambda_0$ for $S\to D$, $\lambda_{1i}$ for $S\to R_i$, and $\lambda_{2i}$ for $R_i\to D$. The i.i.d. model corresponds to all $\lambda$ values being equal, whereas distinct mean gains with independent fading yield the i.n.d. channel model.
+
+Let $\rho_{\rm DT}$ denote the total nominal transmit SNR per source bit across all transmitting nodes. Under equal power allocation,
+\begin{equation}
+ \rho=\frac{\rho_{\rm DT}}{N+1},\qquad
+ \gamma=\rho g,\qquad \mu=\rho\lambda .
+ \label{p:snr}
+\end{equation}
+The per-node SNR $\rho$ governs the noise scaling at each receiver. If a relay remains silent due to a decoding error, its nominal power budget is not reallocated to other nodes. Setting $N=0$ recovers direct transmission with $\rho=\rho_{\rm DT}$. Hence, curves with different $N$ at the same horizontal-axis value share an identical total transmit SNR budget.
+
+\subsection{Baseband Signal Model and Combining}
+For modulation order $M$ with $k=\log_2 M$ bits per symbol, constellations are normalized to unit average symbol energy $\E|X|^2=1$, giving noise power spectral density $N_0=1/(k\rho)$. Assuming perfect receive channel state information (CSI), the received observation $Y=hX+W$ with $W\sim\mathcal{CN}(0,N_0)$ is phase-derotated to $Z=\sqrt{g}X+W'$, where circular symmetry preserves the distribution of $W'$. For one-dimensional PAM, only the real part is retained, and each real dimension still has noise variance $N_0/2$.
+
+SC selects the branch $j^\star$ with maximum $g_j$ in $D_C$, which is equivalent to maximizing instantaneous SNR under equal per-node power, and applies decision slicing to $Z_{j^\star}/\sqrt{g_{j^\star}}$. MRC forms the coherently weighted statistic $\sum_{j\in D_C}\sqrt{g_j}Z_j/\sum_{j\in D_C}g_j$, whose numerator noise variance is $(N_0/2)\sum_{j\in D_C}g_j$ per real dimension. The resulting combiner output SNRs are
+\begin{equation}
+ \gamma_{\rm SC}=\max_{j\in D_C}\gamma_j,\qquad
+ \gamma_{\rm MRC}=\sum_{j\in D_C}\gamma_j .
+ \label{p:combined}
+\end{equation}
+Comparisons between SC and MRC keep the relay decoding set and channel-gain realizations identical; SC passes only the strongest copy to the demodulator, whereas MRC coherently sums all valid copies.
+
+\subsection{Constellation Normalization, Gray Mapping, and Error Metrics}
+For $M$-PAM, adjacent amplitude levels are spaced by $2\sqrt{3/(M^2-1)}$. Square $M$-QAM uses $L=\sqrt{M}$ levels per axis with spacing $2\sqrt{3/[2(M-1)]}$. $M$-PSK symbols lie on the unit circle with uniform angular spacing $2\pi/M$. These scaling factors follow from $M^{-1}\sum_{j=0}^{M-1}(2j-M+1)^2=(M^2-1)/3$ for PAM and additive two-axis energy for QAM. In MATLAB, the Gray label of axis index $j$ is $j\oplus(j\gg 1)$, with QAM concatenating the two axis labels and PSK assigning the reflected Gray sequence around the phase circle.
+
+Let $L_x(y)=\hd(b_x,b_y)$ denote the Hamming distance between the bit labels of transmitted symbol $x$ and decided symbol $y$. At instantaneous SNR $\gamma$, the conditional symbol error probability is $1-\Prb(\widehat X=x\mid X=x,\gamma)$, and the conditional bit error probability is
+\begin{equation}
+ B(x,\gamma)=\frac{1}{k}\sum_y L_x(y)\Prb(\widehat X=y\mid x,\gamma).
+ \label{p:hamm}
+\end{equation}
+All constellation symbols are equiprobable. Relay activation relies on SER because even a single bit error alters the re-encoded symbol \cite{proakis}, whereas destination reliability is measured via \eqref{p:hamm}. Gray labeling minimizes bit errors for nearest-neighbor transitions \cite{cho}, while the exact Hamming sum retains multi-region transitions without relying on high-SNR single-bit approximations. Table~\ref{p:notation} summarizes the principal notation used throughout this paper.
+
+\begin{table}[!t]
+\caption{SUMMARY OF PRINCIPAL NOTATION}
+\label{p:notation}
+\centering
+\begin{tabular}{ll}
+\toprule
+Symbol & Definition \\
+\midrule
+$N,\; C,\; D_C$ & Number of relays, decoding set, $D_C=\{0\}\cup C$ \\
+$\lambda_0,\;\lambda_{1i},\;\lambda_{2i}$ & Mean link power gains $S\to D$, $S\to R_i$, $R_i\to D$ \\
+$\rho_{\mathrm{DT}},\;\rho$ & Total transmit SNR per bit and per-node $\rho_{\mathrm{DT}}/(N+1)$ \\
+$\gamma,\;\mu$ & Instantaneous ($\rho g$) and average ($\rho\lambda$) bit SNR \\
+$M,\;k,\;N_0$ & Modulation order, $k=\log_2 M$, noise PSD $1/(k\rho)$ \\
+$S_i,\;S_i(x)$ & Link-average and symbol-conditioned SER ($S\to R_i$) \\
+$\gamma_{\mathrm{SC}},\;\gamma_{\mathrm{MRC}}$ & Output bit SNR of SC and MRC at destination \\
+$\Lap(s),\;F_{\mathrm{SC}}(z)$ & Laplace transform and output SNR CDF \\
+$L,\;\widehat{\mathrm{SE}}$ & Frame length (symbols) and frame-based standard error \\
+\bottomrule
+\end{tabular}
+\end{table}

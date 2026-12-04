@@ -1,0 +1,186 @@
+\section{Dẫn xuất BER trung bình: Công thức Bao--Kong, Ba Hiệu chỉnh và Giải thuật Tích CDF \texorpdfstring{$O(N)$}{O(N)}}
+
+Chương này vừa chứng minh từng bước toàn bộ các công thức (1)--(28) cùng năm phụ lục của bài báo gốc \cite{bao} (giữ nguyên số tham chiếu bài gốc trong ngoặc kèm ghi chú \cite{bao}), vừa trình bày \textbf{giải thuật tích CDF--Laplace độ phức tạp $O(N)$} giúp loại bỏ triệt tiêu dấu phẩy động ở SNR cao và xử lý trọn vẹn cả trường hợp nhánh trùng độ lợi lẫn mô hình điều kiện theo ký hiệu phát chung.
+
+\subsection{Xác suất toàn phần và xác suất của tập giải mã}
+Gọi $A_i\in\{0,1\}$ là chỉ thị relay $R_i$ giải mã đúng, $C_D=\{R_i:A_i=1\}$ là tập giải mã và $S_i$ là SER trung bình của liên kết $S\to R_i$. Do $2^N$ biến cố $\{C_D=A\}$ rời nhau và phủ toàn bộ không gian mẫu, định lý xác suất toàn phần cho công thức (1) của \cite{bao}:
+\begin{equation}
+ \overline P_b = \sum_{n=0}^N \sum_{i_1<\dots<i_n} \Prb\bigl(C_D=\{R_{i_1},\dots,R_{i_n}\}\bigr)\, B_D\bigl(C_D=\{R_{i_1},\dots,R_{i_n}\}\bigr).
+ \label{eq:bk1}
+\end{equation}
+Với giả thiết các chặng $S\to R_i$ độc lập, xác suất một tập giải mã ứng với vector nhị phân $A_k=[a_1^k,\dots,a_N^k]$ ($k=0,\dots,2^N-1$, sinh bằng \texttt{bitget} thay cho \texttt{de2bi} để không cần toolbox) là công thức (2)--(5) của \cite{bao}:
+\begin{equation}
+ \Prb(C_D)=\prod_{i=1}^N (1-S_i)^{a_i^k} S_i^{1-a_i^k}.
+ \label{eq:bk5}
+\end{equation}
+Khi $k$ chạy từ $0$ đến $2^N-1$, tổng $\sum_{k=0}^{2^N-1}\Prb(C_D)=\prod_{i=1}^N[(1-S_i)+S_i]=1$.
+
+\textbf{Nhận xét về giả thiết ngầm của \eqref{eq:bk1}:} Trong mỗi khe phát, tất cả relay và đích đều quan sát \emph{cùng một ký hiệu phát} $X=x$. Gọi $S_i(x)$ là SER của relay $R_i$ khi biết phát ký hiệu $x$. Các chặng đầu độc lập \emph{có điều kiện trên $X=x$}, nhưng khi lấy trung bình theo $X$ trước khi nhân, với hai relay $i\ne j$:
+\begin{equation}
+ \operatorname{Cov}(A_i,A_j)=\operatorname{Cov}_X\bigl(1-S_i(X),\,1-S_j(X)\bigr).
+ \label{eq:cov_x}
+\end{equation}
+Với $M$-PSK và 4-QAM, mọi điểm chòm sao đối xứng nên $S_i(x)$ không đổi theo $x$ và \eqref{eq:bk1} là chính xác tuyệt đối. Với $M$-PAM ($M\ge 4$) và $M$-QAM ($M\ge 16$), điểm trong có SER lớn hơn điểm biên/góc nên $\operatorname{Cov}(A_i,A_j)>0$, đồng thời BER tại đích cũng lớn hơn ở điểm trong; công thức chính xác phải giữ $x$ tới bước lấy trung bình ngoài cùng:
+\begin{equation}
+ \overline P_b^{\rm exact}=\frac{1}{M}\sum_{x}\E\bigl[B(x,\gamma_{\rm out})\mid X=x\bigr].
+ \label{eq:exact_x}
+\end{equation}
+Mục~6.3 sẽ lượng hóa sai lệch 2--6\% này và kiểm chứng bằng Monte Carlo cỡ mẫu cố định 5 triệu ký hiệu.
+
+\subsection{Hàm mật độ SNR sau SC và nguyên lý tuyến tính (Phụ lục I của Bao và Kong)}
+Cho tập giải mã $C_D$ với $K=|C_D|+1$ nhánh tới đích có SNR trung bình $\mu_1,\dots,\mu_K$. Vì các nhánh độc lập, CDF của $\gamma=\max(\gamma_1,\dots,\gamma_K)$ là tích các CDF:
+\begin{equation}
+ F_{\rm SC}(\gamma\mid C_D)=\prod_{j=1}^K \bigl(1-e^{-\gamma/\mu_j}\bigr).
+ \label{eq:bk7}
+\end{equation}
+Thay vì đạo hàm tích theo quy tắc Leibniz rồi gom số hạng như Phụ lục~I của \cite{bao}, ta khai triển trực tiếp tích \eqref{eq:bk7} theo công thức khai triển tích ở Mục~1.5 với $x_l=e^{-\gamma/\mu_l}$:
+\[
+ F_{\rm SC}(\gamma\mid C_D)=1+\sum_{\emptyset\ne J\subseteq\{1,\dots,K\}} (-1)^{|J|} e^{-\Gamma_J \gamma},
+ \qquad \Gamma_J=\sum_{l\in J}\mu_l^{-1}.
+\]
+Lấy đạo hàm theo $\gamma$ thu ngay công thức (10) của \cite{bao}:
+\begin{equation}
+ f_{\rm SC}(\gamma\mid C_D)=\sum_{\emptyset\ne J\subseteq\{1,\dots,K\}} (-1)^{|J|-1}\Gamma_J e^{-\Gamma_J\gamma}
+ = \sum_{j=1}^K \left[(-1)^{j-1}\sum_{i_1<\dots<i_j}\Gamma_j e^{-\Gamma_j\gamma}\right].
+ \label{eq:pdf_sc}
+\end{equation}
+Tích phân trên $[0,\infty)$ bằng $\sum_{J\ne\emptyset}(-1)^{|J|-1}=1$. Do \eqref{eq:pdf_sc} là tổ hợp tuyến tính có dấu của $2^K-1$ mật độ mũ, gọi $\overline B(\bar g)=\int_0^\infty \tilde B_D(\gamma)\bar g^{-1}e^{-\gamma/\bar g}\,\mathrm d\gamma$ là BER trên kênh Rayleigh một nhánh trung bình $\bar g$, ta có ngay \textbf{nguyên lý tuyến tính}:
+\begin{equation}
+ B_D(C_D)=\int_0^\infty \tilde B_D(\gamma)f_{\rm SC}(\gamma\mid C_D)\,\mathrm d\gamma
+ = \sum_{J\ne\emptyset}(-1)^{|J|-1}\overline B(1/\Gamma_J).
+ \label{eq:linearity}
+\end{equation}
+Mọi biểu thức dạng đóng (14), (17) và (22) của \cite{bao} đều là trường hợp riêng của \eqref{eq:linearity}.
+
+\subsection{Giải thuật tích CDF--Laplace độ phức tạp \texorpdfstring{$O(N)$}{O(N)} cho SC và MRC}
+Hạn chế số học lớn nhất của \eqref{eq:bk1} và \eqref{eq:pdf_sc} là phép duyệt tổ hợp đòi hỏi $\sum_{n=0}^N\binom N n(2^{n+1}-1)=2\cdot 3^N-2^N$ số hạng đan dấu; ở SNR cao mỗi hạng cỡ $O(\rho^{-1})$ trong khi tổng thực chỉ cỡ $O(\rho^{-(N+1)})$, dẫn đến triệt tiêu dấu phẩy động nghiêm trọng trên chuẩn IEEE 754 \texttt{double} (xem Chương~7).
+
+Để khắc phục triệt để, đặt SNR hiệu dụng của nhánh relay thứ $i$ là $B_i=A_i\gamma_{2,i}$ ($B_i=0$ với xác suất $S_i$ và $B_i\sim\mathrm{Exp}(\mu_{2,i})$ với xác suất $1-S_i$). Khi các biến cố giải mã độc lập (hoặc độc lập có điều kiện trên $X=x$ với $S_i(x)$), các $B_i$ và $\gamma_0$ độc lập lẫn nhau, nên CDF đầu ra SC không điều kiện theo $C_D$ thu gọn thành tích của $N+1$ thừa số \emph{luôn không âm}:
+\begin{equation}
+ F_{\rm SC}(z) = \bigl(1-e^{-z/\mu_0}\bigr)\prod_{i=1}^N \Bigl[S_i + (1-S_i)\bigl(1-e^{-z/\mu_{2,i}}\bigr)\Bigr], \qquad z\ge 0.
+ \label{eq:prod_cdf}
+\end{equation}
+Trong mã nguồn \texttt{rayleigh\_df\_ber.m}, biểu thức $1-e^{-v}$ được tính bằng $-\operatorname{expm1}(-v)$ để giữ trọn 16 chữ số có nghĩa khi $v\ll 1$. Áp dụng tích phân từng phần cho biến đổi Laplace $\Lap_{\rm SC}(s)=\E[e^{-s\gamma_{\rm SC}}]$ (hạng biên triệt tiêu vì $F_{\rm SC}(0)=0$ và $e^{-sz}\to 0$ khi $z\to\infty$) rồi đổi biến $t=sz$:
+\begin{equation}
+ \Lap_{\rm SC}(s)=\int_0^\infty e^{-sz}\,\mathrm dF_{\rm SC}(z)
+ = s\int_0^\infty e^{-sz}F_{\rm SC}(z)\,\mathrm dz
+ = \int_0^\infty e^{-t}F_{\rm SC}(t/s)\,\mathrm dt.
+ \label{eq:lap_sc}
+\end{equation}
+Tích phân \eqref{eq:lap_sc} có hàm dưới dấu tích phân \emph{thuần dương}, được tính bằng cầu phương Gauss--Legendre ghép 14 điểm trên 12 khoảng phân hoạch của $t\in[0,72]$ (mịn gần $0$, thưa ở đuôi nhờ $e^{-t}$). Độ phức tạp giảm từ $O(3^N)$ xuống chỉ còn \textbf{$O(N)$} và giữ chính xác xuống dưới $10^{-20}$ ở 40 dB. Ngoài ra, nếu khai triển trực tiếp tích \eqref{eq:prod_cdf} ta cũng thu được dạng đóng rút gọn chỉ gồm $2^{N+1}-1$ số hạng ($O(2^N)$, hàm \texttt{sc\_closed}) dùng để đối chứng ở SNR vừa.
+
+\textbf{Đối với MRC:} Vì $\gamma_{\rm MRC}=\gamma_0+\sum_{i=1}^N B_i$ là tổng các biến độc lập, biến đổi Laplace của nó là tích các biến đổi từng nhánh:
+\begin{equation}
+ \Lap_{\rm MRC}(s)=\frac{1}{1+s\mu_0}\prod_{i=1}^N\left[S_i+\frac{1-S_i}{1+s\mu_{2,i}}\right].
+ \label{eq:lap_mrc}
+\end{equation}
+Trong \cite{lee}, khi các $\mu_j$ đôi một phân biệt, khai triển phân thức đơn cho $f_{\rm MRC}(\gamma\mid C_D)=\sum_{j=1}^K w_j\mu_j^{-1}e^{-\gamma/\mu_j}$ với $w_j=\prod_{\ell\ne j}\mu_j/(\mu_j-\mu_\ell)$, nhưng công thức này gặp kỳ dị (chia cho 0) nếu có hai nhánh trùng độ lợi. Dạng tích \eqref{eq:lap_mrc} vừa chạy $O(N)$ vừa hoàn toàn miễn nhiễm với cực bội.
+
+\subsection{Các tích phân phụ trợ \texorpdfstring{$I_1$--$I_4$}{I1-I4} và Hiệu chỉnh \#3 (Phụ lục II--V)}
+Mọi trung bình theo phân bố mũ trên biểu diễn góc Craig đều quy về tích phân chuẩn hóa (Phụ lục~V của \cite{bao}):
+\begin{equation}
+ I_4(c,\varphi)\triangleq \int_0^\varphi \frac{\sin^2\theta}{\sin^2\theta+c}\,\mathrm d\theta
+ = \varphi - k\left[\frac{\pi}{2}-\tan^{-1}(k\cot\varphi)\right], \qquad k=\sqrt{\frac{c}{1+c}},\;\; c>0.
+ \label{eq:I4}
+\end{equation}
+\textbf{Hiệu chỉnh \#3 (Bổ sung chứng minh cho $\pi/2<\varphi<\pi$):} Tách $\frac{\sin^2\theta}{\sin^2\theta+c}=1-\frac{c}{\sin^2\theta+c}$ và đặt $J(\varphi)=\int_0^\varphi \frac{c\,\mathrm d\theta}{\sin^2\theta+c}$. Phụ lục~V của \cite{bao} chia tử và mẫu cho $\cos^2\theta$ rồi đổi biến $t=\tan\theta$ cho $J(\varphi)=k\tan^{-1}(\frac{\tan\varphi}{k})=k[\frac{\pi}{2}-\tan^{-1}(k\cot\varphi)]$. Phép đổi biến này \emph{chỉ hợp lệ khi $0<\varphi\le\pi/2$} vì $\tan\theta$ gián đoạn tại $\pi/2$, trong khi công thức SER $M$-PSK (19) lại áp dụng \eqref{eq:I4} tại $\varphi=(M-1)\pi/M>\pi/2$ với mọi $M\ge 3$.
+
+Để hoàn tất chứng minh trên $(\pi/2,\pi)$, ta tách $J(\varphi)=J(\pi/2)+\int_{\pi/2}^\varphi \frac{c\,\mathrm d\theta}{\sin^2\theta+c}$ và đổi biến phản xạ $\theta'=\pi-\theta$ (dùng $\sin(\pi-\theta')=\sin\theta'$):
+\[
+ \int_{\pi/2}^\varphi \frac{c\,\mathrm d\theta}{\sin^2\theta+c}
+ = \int_{\pi-\varphi}^{\pi/2} \frac{c\,\mathrm d\theta'}{\sin^2\theta'+c}
+ = J(\pi/2) - J(\pi-\varphi).
+\]
+Vì $0<\pi-\varphi<\pi/2$, áp dụng kết quả trường hợp đầu cùng $\cot(\pi-\varphi)=-\cot\varphi$ và tính lẻ của $\tan^{-1}$:
+\[
+ J(\varphi) = 2\cdot k\frac{\pi}{2} - k\left[\frac{\pi}{2}+\tan^{-1}(k\cot\varphi)\right]
+ = k\left[\frac{\pi}{2}-\tan^{-1}(k\cot\varphi)\right].
+\]
+Do đó $I_4(c,\varphi)=\varphi-J(\varphi)$ đúng trên toàn khoảng $(0,\pi)$, tương đương dạng $\operatorname{atan2}$ liên tục $I_4(c,\varphi)=\varphi-k\operatorname{atan2}(\sin\varphi,k\cos\varphi)$ trong \texttt{rayleigh\_df\_ber.m}. Kiểm thử số trong \texttt{paper\_formulas\_audit.m} với $\varphi\in\{\pi/4,\pi/2,3\pi/4,15\pi/16,63\pi/64\}$ xác nhận sai số tương đối dưới $10^{-15}$.
+
+Từ \eqref{eq:craig} và \eqref{eq:I4}, đổi thứ tự tích phân theo Tonelli cho ba tích phân Phụ lục~II--IV (với $c=a/b$):
+\begin{align}
+ I_1(a,b) &= \int_0^\infty Q(\sqrt{a\gamma})\,be^{-b\gamma}\,\mathrm d\gamma = \frac{1}{\pi}I_4\!\left(\frac{c}{2},\frac{\pi}{2}\right) = \frac{1}{2}\left(1-\sqrt{\frac{c}{2+c}}\right), \label{eq:I1}\\
+ I_2(a,b) &= \int_0^\infty Q^2(\sqrt{a\gamma})\,be^{-b\gamma}\,\mathrm d\gamma = \frac{1}{\pi}I_4\!\left(\frac{c}{2},\frac{\pi}{4}\right) = \frac{1}{4}\left[1-\sqrt{\frac{c}{2+c}}\,\frac{4}{\pi}\tan^{-1}\sqrt{\frac{2+c}{c}}\right], \label{eq:I2}\\
+ I_3(a,b) &= \int_0^\infty \erfc(\sqrt{a\gamma})\,be^{-b\gamma}\,\mathrm d\gamma = \frac{2}{\pi}I_4\!\left(c,\frac{\pi}{2}\right) = 1-\sqrt{\frac{c}{1+c}}. \label{eq:I3}
+\end{align}
+Ở SNR lớn ($c\gg 1$), hiệu $1-\sqrt{c/(1+c)}$ được hữu tỷ hóa thành $[1+c+\sqrt{c(1+c)}]^{-1}$ trong mã nguồn để tránh mất chữ số.
+
+\subsection{\texorpdfstring{$M$}{M}-PAM: SER chặng đầu và BER có điều kiện}
+Đặt $a=\frac{6\log_2 M}{M^2-1}$. Lấy trung bình SER trên AWGN theo $\gamma_{1,i}\sim\mathrm{Exp}(\rho\lambda_{1,i})$ bằng \eqref{eq:I1} thu được công thức (12) của \cite{bao}:
+\begin{equation}
+ S_i = \frac{2(M-1)}{M} I_1\!\left(a,\frac{1}{\rho\lambda_{1,i}}\right) = \frac{M-1}{M}\left(1-\sqrt{\frac{a\rho\lambda_{1,i}}{2+a\rho\lambda_{1,i}}}\right).
+ \label{eq:bk12}
+\end{equation}
+Đối với BER trên AWGN, biểu diễn Cho--Yoon \cite{cho} (công thức (13) của \cite{bao}) có dạng
+\begin{equation}
+ \tilde B_D(\gamma) = \frac{1}{M\log_2 M}\sum_{u=1}^{\log_2 M}\sum_{v=0}^{(1-2^{-u})M-1} X_v^u \erfc\!\left(\sqrt{Y_v\gamma}\right),
+ \qquad Y_v = \frac{(2v+1)^2\,3\log_2 M}{M^2-1},
+ \label{eq:bk13}
+\end{equation}
+với $X_v^u=(-1)^{\lfloor v2^{u-1}/M\rfloor}\bigl(2^{u-1}-\lfloor v2^{u-1}/M+\frac12\rfloor\bigr)$. Tương đương theo cách xây dựng từng ký hiệu $x_j$ trong \texttt{rayleigh\_df\_ber.m}: mỗi ngưỡng khoảng cách thứ $d$ ($1\le d\le M-1$) được gán trọng số tăng Hamming $w_{j,d}$ (cộng hiệu $\hd(b_j,b_\ell)-\hd(b_j,b_{\ell'})$ hai phía), sao cho tổng rút gọn đúng bằng số bit sai ở mọi miền; ví dụ với 4-PAM (nhãn $00,01,11,10$), điểm biên có trọng số $(1,1,-1)$, điểm trong có $(2,1,0)$, bình quân thu $\frac34 Q(\sqrt{0{,}8\gamma})+\frac12 Q(\sqrt{7{,}2\gamma})-\frac14 Q(\sqrt{20\gamma})$ trùng khớp hoàn toàn với \eqref{eq:bk13}. Thay vào nguyên lý tuyến tính \eqref{eq:linearity} với $I_3(Y_v,\Gamma_j)$ cho công thức (14) của \cite{bao}, còn thay $e^{-s\gamma}\mapsto \Lap_{\rm SC}(s)$ trong dạng Craig cho biểu diễn tích CDF $O(N)$.
+
+\subsection{\texorpdfstring{$M$}{M}-QAM vuông và Hiệu chỉnh \#1 (Bẫy chỉ số \texorpdfstring{$V_u,V_v$}{Vu, Vv})}
+Từ $P_s^{\rm QAM}=2pQ(\sqrt{q\gamma})-p^2Q^2(\sqrt{q\gamma})$ với $p=2(1-1/\sqrt M),\; q=3\log_2 M/(M-1)$, áp dụng \eqref{eq:I1} và \eqref{eq:I2} cho công thức (15) của \cite{bao}:
+\begin{equation}
+ S_i = p\left[1-\frac{p}{4}-\sqrt{\frac{q\rho\lambda_{1,i}}{2+q\rho\lambda_{1,i}}}\left(1-\frac{p}{\pi}\tan^{-1}\sqrt{\frac{2+q\rho\lambda_{1,i}}{q\rho\lambda_{1,i}}}\right)\right].
+ \label{eq:bk15}
+\end{equation}
+Để phân tích chính xác theo ký hiệu $X=(x_i,x_j)$, gọi $b_i,b_j\in\{1,2\}$ là số ngưỡng kề mỗi trục và $q_{\rm ax}=Q(\sqrt{q\gamma})$, ta có $P_{s|X,\gamma}=(b_i+b_j)q_{\rm ax}-b_i b_j q_{\rm ax}^2$, lấy trung bình đóng trực tiếp qua $I_1$ và $I_2$ (không cần tích phân số!).
+
+\textbf{Hiệu chỉnh \#1 (Các phương trình (16), (17) và (27) của \cite{bao}):} Bản in gốc viết $\erfc(\sqrt{V_u\gamma})$ và $\erfc(\sqrt{V_v\gamma})$, tức lấy chỉ số vòng lặp \emph{ngoài} (vị trí bit $u,v$). Chỉ số đúng theo Cho--Yoon \cite{cho} phải là chỉ số vòng lặp \emph{trong} (khoảng cách ngưỡng $l_1,l_2$):
+\begin{equation}
+ \tilde B_D(\gamma)=\frac{1}{\log_2(IJ)}\left\{\frac{1}{I}\sum_{u=1}^{\log_2 I}\sum_{l_1=0}^{(1-2^{-u})I-1} G_I(u,l_1)\erfc\!\left(\sqrt{V_{\mathbf{l_1}}\gamma}\right)
+ + \frac{1}{J}\sum_{v=1}^{\log_2 J}\sum_{l_2=0}^{(1-2^{-v})J-1} G_J(v,l_2)\erfc\!\left(\sqrt{V_{\mathbf{l_2}}\gamma}\right)\right\},
+ \label{eq:bk16_fixed}
+\end{equation}
+với $V_y=(2y+1)^2\frac{3\log_2(IJ)}{I^2+J^2-2}$. Ba kiểm chứng độc lập khẳng định sửa đổi này: (i) khi $I=J=\sqrt M$, \eqref{eq:bk16_fixed} rút gọn đúng về \eqref{eq:bk13} của $\sqrt M$-PAM ở cùng $E_b/N_0$; (ii) với 4-QAM ($I=J=2, u=1, l_1=0$), công thức đúng cho $V_0=1\Rightarrow \frac12\erfc(\sqrt\gamma)$ (đúng BER của QPSK), trong khi bản in cho $V_1=9\Rightarrow \frac12\erfc(3\sqrt\gamma)$; (iii) Bảng~\ref{tab:trap1} xác nhận bằng Monte Carlo 4 triệu ký hiệu ở $E_b/N_0=4$ dB.
+
+\begin{table}[!htbp]
+\centering
+\caption{Kiểm chứng định lượng Hiệu chỉnh \#1: BER của $M$-QAM trên kênh AWGN ở $E_b/N_0=4$ dB (sinh tự động bởi \texttt{paper\_formulas\_audit.m} trên MATLAB R2026b).}
+\label{tab:trap1}
+\input{tables/trap1_vi}
+\end{table}
+
+\subsection{\texorpdfstring{$M$}{M}-PSK và Hiệu chỉnh \#2 (Bẫy \texorpdfstring{$\cos\theta_L^u$}{cos theta} trong (24b))}
+Đặt $a_i=\log_2(M)\sin^2(\pi/M)\rho\lambda_{1,i}$. Dùng biểu diễn Craig của $P_s^{\rm PSK}(\gamma)$ ở Mục~1.4 cùng MGF của biến mũ thu được công thức (18), chính là $\frac{1}{\pi}I_4\bigl(a_i,\frac{(M-1)\pi}{M}\bigr)$. Áp dụng \eqref{eq:I4} đã chứng minh mở rộng ở Mục~3.4 cùng $\cot\frac{(M-1)\pi}{M}=-\cot\frac{\pi}{M}$ cho công thức (19) của \cite{bao}:
+\begin{equation}
+ S_i=\frac{M-1}{M}\left[1-\sqrt{\frac{a_i}{1+a_i}}\,\frac{M}{(M-1)\pi}\left(\frac{\pi}{2}+\tan^{-1}\!\left(\sqrt{\frac{a_i}{1+a_i}}\cot\frac{\pi}{M}\right)\right)\right].
+ \label{eq:bk19}
+\end{equation}
+
+Về BER có điều kiện, theo \cite[PT. (20)--(24)]{bao} và \cite{chennakeshu}, với miền pha $\Theta_u=[\theta_L^u,\theta_U^u]=[(2u-3)\pi/M,(2u-1)\pi/M]$ và khoảng cách Hamming $e_u$,
+\begin{equation}
+ B_D=\frac{1}{\log_2 M}\sum_{u=1}^M e_u \Prb\{\theta\in\Theta_u\}, \qquad
+ \Prb\{\theta\in\Theta_u\}=\sum_{J\ne\emptyset}(-1)^{|J|-1}\bigl[F_J(\theta_U^u)-F_J(\theta_L^u)\bigr],
+ \label{eq:bk20_22}
+\end{equation}
+trong đó với $\bar g_s=\log_2(M)/\Gamma_J$, hàm phân bố pha trên một nhánh Rayleigh là
+\begin{equation}
+ F_J(\theta)=\frac{\theta}{2\pi}+\frac{\beta(\theta)}{2}\left(\frac{1}{2}+\frac{\tan^{-1}\alpha(\theta)}{\pi}\right),\quad
+ \mu(\theta)=\sqrt{\bar g_s}\sin\theta,\quad
+ \alpha(\theta)=\frac{\sqrt{\bar g_s}\cos\theta}{\sqrt{\mu^2+1}},\quad
+ \beta(\theta)=\frac{\mu}{\sqrt{\mu^2+1}}.
+ \label{eq:bk23_24}
+\end{equation}
+\textbf{Hiệu chỉnh \#2 (Phương trình (24b) của \cite{bao}):} Bản in gốc viết $\mu_L^u=\sqrt{\bar g_s}\cos\theta_L^u$ thay vì $\sin\theta_L^u$. Vì $\mu,\alpha,\beta$ tuần hoàn chu kỳ $2\pi$ nên $F_J(\theta+2\pi)=F_J(\theta)+1$; với $\theta_U^u=\theta_L^{u+1}$, tổng trên toàn vòng tròn rút gọn lồng nhau về $\sum_{u=1}^M \Prb\{\theta\in\Theta_u\}=\sum_{J\ne\emptyset}(-1)^{|J|-1}=1$. Nếu thay $\cos\theta_L^u$ như bản in, cận trên và cận dưới không còn thuộc cùng nguyên hàm $F_J$, tổng xác suất bị phá vỡ và BER có thể âm như chỉ ra ở Bảng~\ref{tab:trap2}. Sau khi hiệu chỉnh, QPSK trùng khớp tuyệt đối với 4-QAM tới sai số $10^{-14}$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Kiểm chứng định lượng Hiệu chỉnh \#2: tổng xác suất miền pha và $B_D$ của $M$-PSK với SC ($\mu=[6,10]$ cho $K=2$; $\mu=[3,5,8]$ cho $K=3$).}
+\label{tab:trap2}
+\input{tables/trap2_vi}
+\end{table}
+
+\textbf{Biểu diễn đuôi pha góc tương đương cho bộ giải $O(N)$:} Xoay ký hiệu phát về trục thực dương và viết nhiễu chuẩn hóa $W=r e^{\mathrm i\eta}\sim\mathcal{CN}(0,1)$, xác suất đuôi pha một phía thỏa mãn $T(\phi\mid\gamma)=\Prb(\vartheta>\phi\mid\gamma)=\frac{1}{2\pi}\int_0^{\pi-\phi}e^{-k\gamma\sin^2\phi/\sin^2 t}\,\mathrm dt$. Đặt $\phi_d=(2d-1)\pi/M$ và gọi $\overline h_d=M^{-1}\sum_j \hd(b_j,b_{(j+d)\bmod M})$ là khoảng cách Hamming bình quân theo độ dịch vòng $d$ ($\overline h_0=0$), ta thu được công thức tích phân góc dùng trực tiếp với $\Lap_{\rm SC}$ và $\Lap_{\rm MRC}$:
+\begin{equation}
+ P_b(\gamma)=\frac{2}{k}\sum_{d=1}^{M/2}(\overline h_d-\overline h_{d-1})\,T(\phi_d\mid\gamma).
+ \label{eq:psk_tail_ber}
+\end{equation}
+Lưu ý rằng với mã Gray phản xạ và $M\ge 16$, khoảng cách Hamming từ ký hiệu $0$ (như giả thiết ``không mất tổng quát'' của \cite{bao}) khác nhẹ so với bình quân mọi ký hiệu phát $\overline h_d$ ở SNR rất thấp (chênh khoảng $0{,}1\%$ với 16-PSK và $1{,}0\%$ với 64-PSK ở $0$ dB, giảm dưới $10^{-4}$ từ $15$ dB trở lên).
+
+\subsection{Kênh i.i.d.\ (25)--(28) và chứng minh bậc phân tập tiệm cận \texorpdfstring{$N+1$}{N+1}}
+Khi mọi liên kết có cùng độ lợi $\lambda$ (cùng $\mu=\rho\lambda$), mỗi tập giải mã cỡ $n$ có xác suất $(1-S)^n S^{N-n}$, mọi tập con $j$ nhánh có $\Gamma_j=j/\mu$ và có $\binom K j$ tập con như vậy, nên (14), (17), (22) rút gọn trực tiếp thành các công thức (25)--(28) của \cite{bao}. Mã kiểm thử xác nhận hai dạng i.n.d. và i.i.d. khớp tới $10^{-11}$.
+
+\textbf{Bậc phân tập ở SNR cao:} Với mọi $z>0$ cố định, khi $\rho\to\infty$ ta có $1-e^{-z/(\rho\lambda)}=\Theta(\rho^{-1})$ và SER chặng đầu $S_i=\Theta(\rho^{-1})$. Do đó từng thừa số relay $F_i(z)$ trong \eqref{eq:prod_cdf} có bậc $\Theta(\rho^{-1})$, nhân cùng nhánh trực tiếp cho $F_{\rm SC}(z)=\Theta(\rho^{-(N+1)})$ (đúng trên từng lớp ký hiệu $x$). Với MRC, do $\max_j\gamma_j\le \sum_j\gamma_j\le (N+1)\max_j\gamma_j$, xác suất ngắt MRC bị kẹp giữa $F_{\rm SC}(z/(N+1))$ và $F_{\rm SC}(z)$, đều có bậc $\Theta(\rho^{-(N+1)})$. Vì xác suất lỗi trên AWGN có cận trên hàm mũ và dương trên đoạn SNR hữu hạn, BER trung bình của cả SC lẫn MRC đều đạt \textbf{bậc phân tập chính xác $N+1$} (với $N$ cố định, hệ số chia công suất $N+1$ chỉ làm dịch ngang độ lợi mã hóa).

@@ -1,0 +1,73 @@
+\section{Mô hình hệ thống}
+
+\subsection{Cấu trúc mạng, khe thời gian và phân bổ công suất}
+Mạng hợp tác gồm một nút nguồn $S$, một nút đích $D$ và $N$ relay bán song công $R_1,\dots,R_N$ như minh họa ở Hình~\ref{fig:system}. Tất cả các liên kết $S\to D$, $S\to R_i$ và $R_i\to D$ trải qua kênh fading Rayleigh phẳng, chậm và độc lập lẫn nhau, với công suất kênh tức thời $\alpha_0=|h_{SD}|^2$, $\alpha_{1,i}=|h_{SR_i}|^2$, $\alpha_{2,i}=|h_{R_iD}|^2$ có giá trị trung bình tương ứng là $\lambda_0$, $\lambda_{1,i}$, $\lambda_{2,i}$. Khi mọi $\lambda$ bằng nhau, hệ thống có kênh i.i.d.; ngược lại là kênh i.n.d.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,
+  nd/.style={circle,draw,thick,fill=cyan!10,minimum size=8.5mm,inner sep=0pt,font=\small\bfseries}]
+  \node[nd] (S) at (0,0) {$S$};
+  \node[nd] (D) at (9.0,0) {$D$};
+  \node[nd] (R1) at (4.5,1.2) {$R_1$};
+  \node[nd] (Ri) at (4.5,2.3) {$R_i$};
+  \node[nd] (RN) at (4.5,3.5) {$R_N$};
+  \node at (4.5,2.92) {$\vdots$};
+  \draw[->,thick] (S) -- node[below,font=\small] {$h_{SD}\;(\lambda_0)$ --- Khe 1} (D);
+  \draw[->,thick] (S) -- (R1);
+  \draw[->,thick] (S) -- (Ri);
+  \draw[->,thick] (S) -- node[above left,font=\small] {$h_{SR_i}\;(\lambda_{1,i})$ --- Khe 1} (RN);
+  \draw[->,thick] (R1) -- (D);
+  \draw[->,thick] (Ri) -- (D);
+  \draw[->,thick] (RN) -- node[above right,font=\small] {$h_{R_iD}\;(\lambda_{2,i})$ --- Khe $i+1$ ($R_i\in C_D$)} (D);
+\end{tikzpicture}
+\caption{Mô hình chuyển tiếp DF chọn lọc với $N$ relay hoạt động trên $N+1$ khe thời gian TDMA trực giao (theo Fig.~1 của \cite{bao}).}
+\label{fig:system}
+\end{figure}
+
+Quá trình truyền sử dụng $N+1$ khe thời gian trực giao (TDMA). Ở khe 1, nguồn $S$ quảng bá ký hiệu $X$ tới đích $D$ và toàn bộ $N$ relay. Ở khe $i+1$, relay $R_i$ phát lại nếu giải mã đúng ($R_i\in C_D$) và giữ im lặng nếu giải mã sai ($R_i\notin C_D$). Trong bài báo gốc \cite{bao}, tập giải mã $C_D$ được xác định theo từng ký hiệu (giả thiết lý tưởng); Mục~6.2 của báo cáo sẽ mở rộng sang kiểm tra CRC theo khung dài $L$ ký hiệu. Máy thu tại các relay và đích có CSI hoàn hảo, máy phát không cần biết CSI.
+
+Để so sánh công bằng với truyền trực tiếp ($N=0$), tổng ngân sách SNR phát trên bit của toàn mạng được giữ cố định bằng $\rho_{\rm DT}$ và chia đều cho $N+1$ nút \cite[Mục~IV]{bao}:
+\begin{equation}
+ \rho_S = \rho_{R_1} = \dots = \rho_{R_N} = \rho = \frac{\rho_{\rm DT}}{N+1}.
+ \label{eq:power_split}
+\end{equation}
+Khi một relay im lặng do giải mã sai, phần công suất danh định của nó không được phân bổ lại cho nút khác. Như vậy, tăng $N$ làm tăng số nhánh phân tập tiềm năng nhưng đồng thời làm giảm SNR phát trên mỗi nút đi $(N+1)$ lần.
+
+\subsection{Mô hình tín hiệu băng gốc tương đương và chuẩn hóa nhiễu}
+Với chuẩn hóa $E_s=1$ và $E_b=1/k$ ($k=\log_2 M$), mật độ phổ công suất nhiễu trên mỗi liên kết là $N_0 = 1/(k\rho)$. Sau khi máy thu bù pha bằng cách nhân với $h^*/|h|$ (CSI thu hoàn hảo), mẫu thu băng gốc tương đương có dạng
+\begin{equation}
+ Z = \sqrt{\alpha}\,X + W', \qquad \alpha=|h|^2\sim\mathrm{Exp}(\lambda),
+ \label{eq:eq_channel}
+\end{equation}
+trong đó $W'\sim\mathcal{CN}(0,N_0)$ vẫn giữ nguyên phân bố nhờ tính đối xứng tròn của nhiễu Gauss phức (phương sai $N_0/2$ trên mỗi chiều thực và ảo).
+
+\textbf{Lưu ý quan trọng về chuẩn hóa nhiễu cho $M$-PAM:} Vì chòm sao $M$-PAM là tín hiệu thực một chiều, bộ thu chỉ chiếu lên trục thực $\operatorname{Re}(Z)=\sqrt{\alpha}\,X+\operatorname{Re}(W')$, với nhiễu thực có phương sai $\sigma^2=N_0/2$. Nếu sinh nhầm nhiễu thực có phương sai $N_0$, đường mô phỏng $M$-PAM sẽ bị lệch đúng $3$ dB so với lý thuyết.
+
+Gọi $C'_D=\{S\}\cup C_D$ là tập $K=|C_D|+1$ nhánh hợp lệ đi tới đích, với SNR tức thời $\gamma_0=\rho\alpha_0$ (trung bình $\mu_0=\rho\lambda_0$) và $\gamma_{2,i}=\rho\alpha_{2,i}$ (trung bình $\mu_{2,i}=\rho\lambda_{2,i}$ cho $R_i\in C_D$). Tại đích:
+\begin{itemize}
+ \item \textbf{SC} chọn nhánh $j^\star=\arg\max_{j\in C'_D}\gamma_j$ (tương đương chọn $\alpha_j$ lớn nhất do cùng $\rho$) và giải điều chế $Z_{j^\star}/\sqrt{\alpha_{j^\star}}$, cho $\gamma_{\rm SC}=\max_{j\in C'_D}\gamma_j$.
+ \item \textbf{MRC} kết hợp tuyến tính có trọng số $\widehat Z = \bigl(\sum_{j\in C'_D}\sqrt{\alpha_j}\,Z_j\bigr)/\bigl(\sum_{j\in C'_D}\alpha_j\bigr)$. Phương sai nhiễu ngõ ra trên mỗi chiều là $N_0/(2\sum_{j\in C'_D}\alpha_j)$, cho $\gamma_{\rm MRC}=\sum_{j\in C'_D}\gamma_j \ge \gamma_{\rm SC}$.
+\end{itemize}
+
+\subsection{Tổng hợp kịch bản thí nghiệm của bài báo gốc}
+Bảng~\ref{tab:scenarios} tóm tắt tham số kênh và điều chế của sáu hình kết quả trong \cite[Mục~IV]{bao}. Lưu ý rằng ở Figs.~2--5, $\lambda_0=1$ khác $\lambda_{2,i}=3$, do đó các nhánh vào bộ SC là không đồng nhất (i.n.d.) và phải tính bằng công thức tổng quát thay vì dạng rút gọn i.i.d.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Tham số các kịch bản tái hiện từ Mục~IV của Bao và Kong \cite{bao}.}
+\label{tab:scenarios}
+\begin{tabular}{@{}clcp{6.4cm}l@{}}
+\toprule
+Hình & Điều chế & $N$ & Độ lợi kênh trung bình $(\lambda_0,\;\lambda_{1,i},\;\lambda_{2,i})$ & Kết hợp \\
+\midrule
+Fig.~2 & 4-, 8-, 16-PAM & $0, 3, 6$ & $\lambda_0=1,\; \lambda_{1,i}=2,\; \lambda_{2,i}=3$ & SC \\
+Fig.~3 & 4-, 16-, 64-QAM & $0, 2, 4$ & $\lambda_0=1,\; \lambda_{1,i}=2,\; \lambda_{2,i}=3$ & SC \\
+Fig.~4 & QPSK, 16-, 64-PSK & $3, 4, 5$ & $\lambda_0=1,\; \lambda_{1,i}=2,\; \lambda_{2,i}=3$ & SC \\
+Fig.~5 & PAM, QAM, PSK ($4,16,64$) & $4$ & $\lambda_0=1,\; \lambda_{1,i}=2,\; \lambda_{2,i}=3$ & SC \\
+Fig.~6 & 16-PAM, 16-QAM, 16-PSK & $3$ & i.i.d.: $\lambda=5$; i.n.d.: $\lambda_0=1$, $\lambda_1=(1{,}5;\,0{,}7;\,0{,}8)$, $\lambda_2=(0{,}5;\,1{,}3;\,1{,}2)$ & SC \\
+Fig.~7 & 16-PAM, 16-QAM, 16-PSK & $4$ & Một hiện thực $\lambda\sim\mathcal U(0,1)$ (seed 6388392) & SC, MRC \\
+\bottomrule
+\end{tabular}
+\end{table}

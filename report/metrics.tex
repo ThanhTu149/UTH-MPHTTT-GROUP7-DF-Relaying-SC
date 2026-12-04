@@ -1,0 +1,36 @@
+\begin{table}[!htbp]
+\centering
+\caption{Đối chiếu 4-PAM ở 15 dB từ \texttt{fig2.csv}.}
+\label{tab:pam15}
+\begin{tabular}{rrrrr}
+\toprule
+Relay & BER lý thuyết & BER mô phỏng & Bit sai & Bit đã gửi\\
+\midrule
+0 & \(1{,}489\times10^{-2}\) & \(1{,}480\times10^{-2}\) & 1480 & 100\,000\\
+3 & \(4{,}639\times10^{-4}\) & \(5{,}875\times10^{-4}\) & 235 & 400\,000\\
+6 & \(2{,}385\times10^{-4}\) & \(2{,}688\times10^{-4}\) & 215 & 800\,000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{MAPE trên các điểm Monte Carlo của từng hình có ít nhất 200 lỗi bit.}
+\label{tab:mape}
+\input{tables/mape}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{BER ở 20 dB với vector gain cố định của Fig. 7.}
+\label{tab:mrc20}
+\begin{tabular}{lrrrr}
+\toprule
+Điều chế & SC lý thuyết & SC mô phỏng & MRC lý thuyết & MRC mô phỏng\\
+\midrule
+16-PAM & 0,061128 & 0,062455 & 0,041118 & 0,042125\\
+16-QAM & 0,003115 & 0,003070 & 0,000738 & 0,000773\\
+16-PSK & 0,014063 & 0,013955 & 0,005692 & 0,005850\\
+\bottomrule
+\end{tabular}
+\end{table}

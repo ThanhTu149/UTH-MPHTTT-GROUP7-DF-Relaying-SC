@@ -1,0 +1,91 @@
+% IEEEtran measures Times NFSS shapes before fontspec sets the main font.
+% Supply safe Unicode shapes for the class measurements. Fontspec below selects the body face.
+\DeclareFontFamily{TU}{ptm}{}
+\DeclareFontShape{TU}{ptm}{m}{n}{<->ssub * lmr/m/n}{}
+\DeclareFontShape{TU}{ptm}{bx}{n}{<->ssub * lmr/bx/n}{}
+\DeclareFontShape{TU}{ptm}{m}{it}{<->ssub * lmr/m/it}{}
+\DeclareFontShape{TU}{ptm}{bx}{it}{<->ssub * lmr/bx/it}{}
+\documentclass[journal,a4paper,10pt]{IEEEtran}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmainfont{Times New Roman}
+\setmathfont{Cambria Math}[Scale=MatchLowercase]
+\setmathfont{Times New Roman}[range=up/{num,latin,Latin}]
+\setmathfont{Times New Roman Italic}[range=it/{latin,Latin}]
+\setmathfont{Times New Roman Bold}[range=bfup/{num,latin,Latin}]
+\usepackage{graphicx,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\graphicspath{{../../results/figures/}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\operatorname{Pr}}
+\newcommand{\hd}{d_{\mathrm{H}}}
+\newcommand{\Lap}{\mathcal{L}}
+\newcommand{\pairplots}[5]{%
+\begin{figure*}[!t]\centering
+\includegraphics[width=.49\textwidth]{#1.pdf}\hfill
+\includegraphics[width=.49\textwidth]{#2.pdf}
+\caption{\textbf{Trái:} #3 \textbf{Phải:} #4}\label{#5}
+\end{figure*}}
+\newcommand{\singleplot}[3]{%
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{#1.pdf}
+\caption{#2}\label{#3}
+\end{figure}}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{BẢNG}
+\renewcommand{\appendixname}{PHỤ LỤC}
+\renewcommand{\refname}{TÀI LIỆU THAM KHẢO}
+% Replace IEEEtran \scshape in headings/table captions and provide a XeLaTeX-safe drop-cap for Times New Roman.
+\newlength{\ieeeDropWd}
+\renewcommand{\IEEEPARstart}[2]{%
+  \settowidth{\ieeeDropWd}{\normalfont\fontsize{25pt}{25pt}\selectfont #1\hspace{0.18em}}%
+  \noindent\hangindent=\ieeeDropWd\hangafter=-2%
+  \smash{\llap{\raisebox{-1.08\baselineskip}[0pt][0pt]{\normalfont\fontsize{25pt}{25pt}\selectfont #1}\hspace{0.18em}}}%
+  \MakeUppercase{#2}%
+}
+\makeatletter
+\def\section{\@startsection{section}{1}{\z@}{1.5ex plus 1.5ex minus 0.5ex}%
+  {0.7ex plus 1ex minus 0ex}{\normalfont\normalsize\centering}}%
+\long\def\@makecaption#1#2{%
+  \ifx\@captype\@IEEEtablestring%
+    \footnotesize\bgroup\par\centering\@IEEEtabletopskipstrut%
+    {\normalfont\footnotesize #1}\\{\normalfont\footnotesize #2}\par\addvspace{0.5\baselineskip}\egroup%
+    \@IEEEtablecaptionsepspace%
+  \else%
+    \@IEEEfigurecaptionsepspace%
+    \setbox\@tempboxa\hbox{\normalfont\footnotesize {#1.}\nobreakspace\nobreakspace #2}%
+    \ifdim \wd\@tempboxa >\hsize%
+      \setbox\@tempboxa\hbox{\normalfont\footnotesize {#1.}\nobreakspace\nobreakspace}%
+      \parbox[t]{\hsize}{\normalfont\footnotesize\noindent\unhbox\@tempboxa#2}%
+    \else%
+      \hbox to\hsize{\normalfont\footnotesize\hfil\box\@tempboxa\hfil}%
+    \fi%
+  \fi}
+\makeatother
+\markboth{MÔ PHỎNG HỆ THỐNG TRUYỀN THÔNG — ĐỒ ÁN CUỐI KỲ NHÓM 7 (UTH), 2026}%
+{LÊ THỊ THƯƠNG \textit{et al.}: TỶ LỆ LỖI BIT CỦA HỆ THỐNG CHUYỂN TIẾP DF TRÊN KÊNH RAYLEIGH}
+\begin{document}
+\title{Tỷ lệ lỗi bit của hệ thống chuyển tiếp\\ Decode-and-Forward trên kênh Rayleigh}
+\author{Lê~Thị~Thương,~Trần~Phú~Thiên,~Lê~Thanh~Tú,~Nguyễn~Đình~Minh~Nhựt,~và~Bùi~Đình~Bảo%
+\thanks{Lê Thị Thương (MSSV: 051306014319, Nhóm trưởng), Trần Phú Thiên (051206005184), Lê Thanh Tú (049206004778), Nguyễn Đình Minh Nhựt (075206016135), và Bùi Đình Bảo (066206006907) thuộc Nhóm~7, Học phần Mô phỏng Hệ thống Truyền thông (Mã HP: 012012500803), Trường Đại học Giao thông vận tải TP. Hồ Chí Minh (UTH). Giảng viên hướng dẫn: Võ Tấn Sang.}}
+\maketitle
+
+\begin{abstract}
+Bài viết tái hiện, kiểm chứng và mở rộng phân tích tỷ lệ lỗi bit (BER) của mạng chuyển tiếp giải mã--chuyển tiếp có chọn lọc (Selective DF) dùng kết hợp chọn nhánh (SC) trên kênh fading Rayleigh theo Bao và Kong. Trong mô hình ngân sách SNR phát tổng cố định chia đều cho $N+1$ nút, đích sử dụng SC hoặc kết hợp tỷ số cực đại (MRC). Phân bố SNR đầu ra được dẫn từ tập giải mã của relay kết hợp trọng số Hamming cho $M$-PAM, $M$-QAM vuông và $M$-PSK mã Gray. Nhóm đối chiếu biểu thức dạng đóng với tích phân tích CDF $O(N)$ ổn định số học và mô phỏng Monte Carlo băng gốc trên MATLAB R2026b, đồng thời phát hiện và hiệu chỉnh ba vấn đề trong bản in gốc (chỉ số $V_u,V_v$ ở QAM, lỗi $\cos\theta_L^u$ ở PSK và chứng minh $I_4$ cho $\varphi>\pi/2$). Toàn bộ sáu kịch bản Figs.~2--7 được tái hiện kèm bốn khảo sát mở rộng: số relay tối ưu theo BER, chuyển tiếp CRC theo khung (bán giải tích và MC), kiểm chứng cỡ mẫu cố định lượng hóa thiên lệch của công thức (1) do ký hiệu phát chung, và tối ưu vị trí đặt relay $d\in(0,1)$ theo suy hao khoảng cách $d^{-\alpha}$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+BER, Decode-and-Forward, kênh Rayleigh, kết hợp chọn nhánh, kết hợp tỷ số cực đại, Monte Carlo, điều chế Gray.
+\end{IEEEkeywords}
+
+\input{system}
+\input{analysis}
+\input{evaluation}
+\input{discussion}
+\IEEEtriggeratref{6}
+\input{../references}
+\end{document}

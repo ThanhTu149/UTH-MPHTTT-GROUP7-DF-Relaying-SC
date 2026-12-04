@@ -1,0 +1,72 @@
+\section{Thiết kế mô phỏng Monte Carlo và kiểm thử tự động}
+\label{sec:simulation}
+
+\subsection{Thuật toán mô phỏng Monte Carlo băng gốc vector hóa}
+Để kiểm chứng độc lập toàn bộ biểu thức giải tích (bao gồm cả ba hiệu chỉnh và bốn thí nghiệm mở rộng) mà không cần bất kỳ toolbox thương mại nào của MATLAB, bộ mô phỏng \texttt{rayleigh\_df\_mc.m} tái tạo trực tiếp quá trình phát--truyền--giải điều chế--kết hợp ở mức ký hiệu và mức khung băng gốc. Mỗi điểm mô phỏng sử dụng một bộ sinh số ngẫu nhiên \texttt{mt19937ar} với \texttt{seed} riêng lưu trong tệp CSV để bảo đảm khả năng tái lập chính xác từng bit.
+
+Quy trình vector hóa theo lô (mặc định 50\,000 ký hiệu mỗi lô) được tóm tắt trên Hình~\ref{fig:mcflow} và gồm các bước sau:
+\begin{enumerate}
+\item \textbf{Chuẩn hóa công suất và tạo ký hiệu:} Đổi tổng SNR phát $\rho_{\rm DT}$ từ dB sang tuyến tính, chia đều cho $N+1$ nút $\rho=\rho_{\rm DT}/(N+1)$, suy ra độ lệch chuẩn nhiễu AWGN trên mỗi chiều thực $\sigma_n = (2k\rho)^{-1/2}$. Sinh ma trận chỉ số ký hiệu nguồn kích thước $B\times L$ (mỗi hàng là một khung gồm $L$ ký hiệu độc lập, đều trên $\{1,\dots,M\}$) và ánh xạ sang chòm sao $E_s=1$ từ \texttt{constellation.m}.
+\item \textbf{Sinh kênh fading theo khối:} Sinh $1+2N$ biến ngẫu nhiên mũ độc lập cho mỗi khung bằng phép biến đổi nghịch đảo $g = -\lambda \ln U$ với $U\sim\mathcal{U}(0,1)$. Toàn bộ $L$ ký hiệu trong cùng một khung chia sẻ chung một mẫu kênh $g$ trên từng chặng (block fading).
+\item \textbf{Chặng 1 ($S\to D$ và $S\to R_i$) và lọc relay:} Sau cân bằng pha kết hợp lý tưởng, tín hiệu thu có dạng $z = \sqrt{g}\,x + n$ (nhiễu thực với PAM, nhiễu phức tròn đối xứng với QAM/PSK). Tại mỗi relay $R_i$, bộ tách sóng ML \texttt{detect.m} giải điều chế theo lưới tròn/pha ở độ phức tạp $O(1)$ mỗi ký hiệu; cờ hoạt động \texttt{active} chỉ bật khi \emph{toàn bộ} $L$ ký hiệu trong khung giải mã đúng (với $L=1$ trở về phát hiện lỗi từng ký hiệu).
+\item \textbf{Chặng 2 ($R_i\to D$) và kết hợp tại đích:} Vì mọi relay đang hoạt động phát lại đúng chuỗi $x$, sử dụng $x$ cho chặng 2 trên các hàng có \texttt{active = true} hoàn toàn tương đương về phân bố với việc dùng chuỗi đã giải mã. Bộ SC chọn nhánh có độ lợi kênh lớn nhất trong $\{S\}\cup C_D$ (tương đương SNR tức thời lớn nhất vì cùng công suất phát); bộ MRC cộng có trọng số $\sum_{k\in C'_D}\sqrt{g_k}\,z_k$ rồi chia cho $\sum_{k\in C'_D} g_k$. Nhiễu của các relay im lặng không bao giờ lọt vào bộ kết hợp.
+\item \textbf{Đếm lỗi bit theo khung:} Sau khi quyết định $\hat{x}$ tại đích, tra trực tiếp ma trận khoảng cách Hamming $\hd(x,\hat{x})$ kích thước $M\times M$, cộng số bit lỗi trên từng hàng khung $C_f$ và cập nhật tích lũy $\sum C_f$ cùng $\sum C_f^2$.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=4.5mm and 5.5mm,
+  box/.style={rectangle,rounded corners=2pt,draw,align=center,font=\small,inner sep=4.5pt,minimum width=3.1cm,minimum height=8.5mm},
+  arr/.style={-{Stealth[length=2.2mm]},line width=0.7pt}
+]
+  \node[box] (src) {Sinh khung $B\times L$\\chòm sao $E_s=1$};
+  \node[box,right=of src] (fad) {Fading Rayleigh khối\\$1+2N$ độ lợi/khung};
+  \node[box,right=of fad] (h1) {Chặng 1: $S\to D, R_i$\\Tách ML \& cờ CRC};
+  \node[box,below=of h1] (h2) {Chặng 2: $R_i\to D$\\(chỉ $R_i\in C_D$ phát)};
+  \node[box,left=of h2] (cmb) {Kết hợp SC / MRC\\\& tách sóng ML tại $D$};
+  \node[box,left=of cmb] (cnt) {Tra Hamming $\hd$\\Cập nhật $\widehat P_b, \widehat{\mathrm{SE}}$};
+  \draw[arr] (src) -- (fad);
+  \draw[arr] (fad) -- (h1);
+  \draw[arr] (h1) -- (h2);
+  \draw[arr] (h2) -- (cmb);
+  \draw[arr] (cmb) -- (cnt);
+  \draw[arr] (cnt.west) -- ++(-4mm,0) |- node[pos=0.25,left,font=\scriptsize,align=right]{Chưa đủ\\ngưỡng dừng} (src.west);
+\end{tikzpicture}
+\caption{Lưu đồ thuật toán mô phỏng Monte Carlo băng gốc vector hóa trong \texttt{rayleigh\_df\_mc.m}.}
+\label{fig:mcflow}
+\end{figure}
+
+\subsection{Quy tắc dừng, ước lượng sai số chuẩn và quy ước dữ liệu}
+Ở chế độ \texttt{full}, lưới lý thuyết được tính theo bước 1 dB trên toàn dải SNR của từng hình, còn Monte Carlo chạy theo bước 5 dB cho Figs.~2--7 và Mở rộng~2. Với các hình tái hiện, vòng lặp dừng sau khi kết thúc một lô nếu tích lũy ít nhất \textbf{200 lỗi bit} hoặc chạm trần \textbf{30 triệu ký hiệu}. Những điểm có BER lý thuyết quá nhỏ (kỳ vọng dưới 10 lỗi trong giới hạn trần) được gắn nhãn \texttt{skipped\_rare} trong CSV thay vì suy đoán; các điểm đã chạy nhưng thu được 0 lỗi được gắn nhãn \texttt{zero\_errors} và không vẽ trên trục log.
+
+Gọi $F$ là số khung độc lập đã phát và $C_f$ là tổng số bit sai trong khung $f$ gồm $L$ ký hiệu ($kL$ bit). Đặt tỷ lệ lỗi của khung $f$ là $U_f = C_f/(kL)$. Khi số khung cố định và các khung độc lập nhau, ước lượng BER và sai số chuẩn thực nghiệm là
+\begin{equation}
+\widehat P_b = \frac{1}{F}\sum_{f=1}^F U_f, \qquad
+\widehat{\mathrm{SE}} = \sqrt{\frac{\sum_{f=1}^F (U_f - \widehat P_b)^2}{F(F-1)}}.
+\label{eq:mc_se}
+\end{equation}
+Tính phương sai theo cấp độ khung bảo toàn hoàn toàn hai nguồn tương quan: tương quan giữa $k$ bit trong cùng một ký hiệu Gray và tương quan giữa $L$ ký hiệu chia sẻ cùng mẫu fading khối (khi $L>1$, một lần fading sâu làm hỏng hàng chục bit cùng lúc nên $\widehat{\mathrm{SE}}$ lớn hơn đáng kể so với giả thiết bit độc lập $\sqrt{\widehat P_b(1-\widehat P_b)/(kLF)}$). Thanh sai số $\pm 1{,}96\,\widehat{\mathrm{SE}}$ chỉ được áp dụng cho các phép đo \emph{cỡ mẫu cố định} (Mở rộng~3, 5 triệu ký hiệu mỗi điểm) nhằm tránh thiên lệch của quy tắc dừng thích nghi.
+
+\subsection{Hệ thống kiểm thử tự động đầu--cuối}
+Tệp \texttt{tests/check\_project.m} tích hợp \textbf{40 kiểm thử độc lập} phủ từ lớp sơ cấp đến toàn hệ thống (bảng kết quả chi tiết được xuất tự động ở Phụ lục~\ref{app:tests}). Bảng~\ref{tab:tests_groups} tóm tắt bảy nhóm kiểm thử chính.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tóm tắt bảy nhóm kiểm thử tự động trong \texttt{tests/check\_project.m} (40/40 kiểm thử đạt trên MATLAB R2026b).}
+\label{tab:tests_groups}
+\small
+\begin{tabular}{@{}p{4.3cm}p{7.8cm}p{2.6cm}@{}}
+\toprule
+Nhóm kiểm thử & Nội dung đối chứng & Ngưỡng nghiệm thu \\
+\midrule
+1. Chòm sao \& ML & Chuẩn hóa $E_s=1$, nhãn Gray và giải điều chế không nhiễu cho 7 chòm sao (PAM/QAM/PSK). & $\le 10^{-14}$ \\
+2. Tích phân $I_1$--$I_4$ & Đối chiếu dạng đóng Phụ lục II--V (kể cả $\varphi\in\{3\pi/4, 15\pi/16, 63\pi/64\}$) với \texttt{integral}. & $\le 10^{-12}$ \\
+3. Hiệu chỉnh Bẫy \#1 \& \#2 & 4/16/64-QAM AWGN 4 dB vs MC 4 triệu ký hiệu; tổng $\sum_u\Prb(\Theta_u)=1$ với $\sin$ (và hỏng với $\cos$). & $\le 5\times10^{-3}$ (MC), $\le 10^{-13}$ (tổng) \\
+4. Đối chiếu hai lõi giải tích & Khớp Bao--Kong (1)--(28) \& (25)--(28) với tích CDF $O(N)$ cho PAM/QAM/PSK; đẳng thức QPSK $\equiv$ 4-QAM (0--40 dB, SC \& MRC). & $\le 10^{-11}$ (PAM/QAM), $\le 2\times10^{-4}$ (PSK $e_u$) \\
+5. Giải tích vs MC & 16-PAM, 16-QAM, 16-PSK (SC \& MRC) tại 12 dB; đường trực tiếp $N=0$; kiểm chứng MRC $<$ SC. & Khớp MC \& MRC $<$ SC \\
+6. Mở rộng 2, 3, 4 & CRC bán giải tích 16-PSK $L=10$ vs MC; 4-PAM 15 dB theo ký hiệu khớp chuẩn 2 lớp độc lập \& MC cố định 1M; vị trí tối ưu $d^*$ đóng vs số. & $\le 10^{-12}$ (giải tích), $\le 4\,\mathrm{SE}$ (MC) \\
+7. Độ nhạy \& đuôi 40 dB & Đẳng thức dịch $+10\log_{10}5 = 6{,}9897$ dB ở Fig.~6; độ dốc phân tập $N=6$ tại 40 dB đạt $6{,}98 \approx 7$. & $\le 10^{-12}$ (dịch), $\pm 0{,}15$ (độ dốc) \\
+\bottomrule
+\end{tabular}
+\end{table}

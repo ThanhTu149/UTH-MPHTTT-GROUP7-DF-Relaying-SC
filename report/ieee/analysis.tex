@@ -1,0 +1,103 @@
+\section{PHÂN BỐ SNR VÀ BER TRUNG BÌNH}
+\subsection{Từ xác suất giải mã đến hàm phân bố SC}
+Theo mô hình trong \cite{bao}, đặt \(S_i=\Prb(\widehat X_i\ne X)\) sau khi lấy trung bình cả ký hiệu và fading chặng đầu. Xác suất một tập giải mã là
+\begin{equation}
+ p(C)=\prod_{i\in C}(1-S_i)\prod_{i\notin C}S_i.
+ \label{p:set}
+\end{equation}
+BER hệ thống là \(\sum_C p(C)\overline B(C)\). Điều kiện theo \(C\), xác suất cực đại nhỏ hơn \(z\) là tích các CDF nhánh mũ. Đạo hàm sau khi khai triển cho
+\begin{align}
+ F(z\mid C)&=\prod_{j\in D_C}(1-e^{-z/\mu_j}),\\
+ f(z\mid C)&=\sum_{\emptyset\ne J\subseteq D_C}
+      (-1)^{|J|-1}\alpha_J e^{-\alpha_J z},\\
+ \alpha_J&=\sum_{j\in J}\frac1{\mu_j}.
+\end{align}
+Các tập \(J\) có cùng lực lượng \(j\) có cùng \(\alpha_J=j/\mu\) nếu toàn bộ nhánh là i.i.d. Gộp \(J\) theo lực lượng đưa về hệ số \(\binom{|D_C|}{j}\).
+
+Có thể lấy trung bình trên tập \(C\) ngay từ hàm phân bố. Một relay cho đầu ra 0 với xác suất \(S_i\) và SNR mũ chặng hai với xác suất \(1-S_i\). Với \(z\ge0\),
+\begin{align}
+ F_{\rm SC}(z)&=(1-e^{-z/\mu_0})\prod_{i=1}^N F_i(z),\label{p:cdf}\\
+ F_i(z)&=S_i+(1-S_i)(1-e^{-z/\mu_{2i}}).
+\end{align}
+Đây là cùng kết quả với \eqref{p:set} khi xác suất kích hoạt được lấy độc lập theo \(S_i\). Khi triển khai tích, biểu thức \(-\operatorname{expm1}(-v)\) tính \(1-e^{-v}\) ở miền \(v\) nhỏ. Nhân các CDF dương tránh tổng đan dấu giữa các hạng lớn trong biểu thức mật độ.
+
+\subsection{Biến đổi Laplace đối với SC và MRC}
+Khi trung bình các xác suất lỗi viết theo \(e^{-s\gamma}\), đại lượng cần tính là \(\Lap(s)=\E e^{-s\gamma}\). Biến đổi với SC được dẫn từ \eqref{p:cdf},
+\begin{align}
+ \Lap_{\rm SC}(s)&=\int_0^\infty e^{-sz}\,\mathrm dF_{\rm SC}(z)\\
+ &=s\int_0^\infty e^{-sz}F_{\rm SC}(z)\,\mathrm dz\\
+ &=\int_0^\infty e^{-t}F_{\rm SC}(t/s)\,\mathrm dt.
+ \label{p:sc}
+\end{align}
+Hạng biên trong tích phân từng phần triệt tiêu vì luôn có nhánh trực tiếp mũ, do đó \(F_{\rm SC}(0)=0\). Ở vô cực, hàm mũ triệt tiêu. Chương trình tích phân Gauss--Legendre trên các khoảng ghép của \(t\); trọng số \(e^{-t}\) suy giảm nhanh. Các khoảng ngắn gần 0 phân giải miền thay đổi của CDF, các khoảng dài ở đuôi giảm chi phí tính.
+
+Với MRC, các SNR cộng. Nhánh relay đóng góp khối xác suất \(S_i\) tại 0 và phần mũ. Bởi vậy
+\begin{equation}
+ \Lap_{\rm MRC}(s)=
+ \frac1{1+s\mu_0}\prod_{i=1}^N
+ \left[S_i+\frac{1-S_i}{1+s\mu_{2i}}\right].
+ \label{p:mrc}
+\end{equation}
+Dạng này áp dụng với các nhánh khác nhau và bằng nhau. Khai triển phân thức đơn theo \cite{lee} cho tổng mũ khi các \(\mu_i\) đôi một khác nhau. Khi có \(\mu_i=\mu_j\), dạng tích vẫn tính được trực tiếp.
+
+\subsection{PAM và QAM qua ngưỡng quyết định}
+Xác suất Gaussian \(Q\) có biểu diễn góc \cite{craig,simon}
+\begin{equation}
+ G_\beta(a,\gamma)=\frac1\pi\int_0^\beta
+     \exp\!\left(-\frac{a\gamma}{\sin^2t}\right)\mathrm dt.
+ \label{p:kernel}
+\end{equation}
+\(G_{\pi/2}\) bằng \(Q(\sqrt{2a\gamma})\) và \(G_{\pi/4}\) bằng \(Q^2(\sqrt{2a\gamma})\). Công thức của bình phương xuất phát từ hai thành phần Gaussian độc lập cùng vượt một ngưỡng. Sau đổi tọa độ cực, hai miền góc đối xứng trong góc phần tư đều cho cận \(\pi/4\). Thay \(e^{-s\gamma}\) bằng \(\Lap(s)\) trong \eqref{p:kernel} để trung bình trên kênh.
+
+Với PAM, điểm ở biên có một ngưỡng gần, điểm trong có hai. Gọi \(b_j\in\{1,2\}\) là số ngưỡng gần. Tại điểm \(x_j\), SER có dạng \(b_jG_{\pi/2}(a_1,\gamma)\), với
+\begin{equation}
+ a_d=\frac{3k(2d-1)^2}{M^2-1},\qquad d=1,\ldots,M-1 .
+ \label{p:pamdistance}
+\end{equation}
+Khoảng cách tới ngưỡng thứ \(d\) bằng số lẻ \(2d-1\) lần nửa khoảng cách điểm kề. Tại mỗi ngưỡng theo mỗi hướng, cộng hiệu Hamming sau và trước khi vượt. Nếu rơi vào miền đích \(y\), tổng các hiệu đã vượt thu đúng \(L_x(y)\). Do đó \(B(x,\gamma)=\sum_d w_{x,d}G_{\pi/2}(a_d,\gamma)/k\). Với 4-PAM, \(w_d\) biên là \((1,1,-1)\), điểm trong là \((2,1,0)\). Một hệ số âm là phần hiệu chỉnh do vượt qua một miền có nhãn khác, nên phải cộng đủ các hạng.
+
+Với QAM vuông, dùng \(L\)-PAM trên từng trục. Hệ số ngưỡng là \(a_d=3k(2d-1)^2/[2(M-1)]\) vì năng lượng được chuẩn hóa trên hai chiều. Đặt \(q=G_{\pi/2}(a_1,\gamma)\) và \(b_i,b_j\) là số ngưỡng gần theo từng trục. Xác suất đúng cả hai trục bằng \((1-b_iq)(1-b_jq)\) tại cùng \(\gamma\). SER vì vậy bằng \((b_i+b_j)q-b_ib_jq^2\). Hai thành phần quyết định độc lập trước khi lấy trung bình fading. Hạng \(q^2\) phải được bình quân trên cùng một \(\gamma\). BER cộng hai trọng số Hamming theo trục, chia cho \(k\). Viết theo chỉ số ngưỡng xác định rõ hệ số khoảng cách trong công thức QAM \cite{cho}.
+
+\subsection{PSK qua miền pha}
+Quay ký hiệu phát về trục thực dương, chuẩn hóa nhiễu thành \(W=r e^{\mathrm i\eta}\sim \mathcal{CN}(0,1)\). Khi quan sát \(\sqrt{k\gamma}+W\), sự kiện pha lớn hơn \(\phi\in(0,\pi)\) có \(\eta\in(\phi,\pi)\) và
+\[
+ r>\frac{\sqrt{k\gamma}\sin\phi}{\sin(\eta-\phi)}.
+\]
+Vì \(\eta\) đều và \(\Prb(r>x)=e^{-x^2}\), đuôi pha một phía là
+\begin{equation}
+ T(\phi\mid\gamma)=\tfrac12 G_{\pi-\phi}(k\sin^2\phi,\gamma).
+ \label{p:psktail}
+\end{equation}
+SER là \(2T(\pi/M\mid\gamma)\). Để lấy BER, đặt \(\phi_d=(2d-1)\pi/M\) và \(\overline h_d\) là khoảng cách Hamming bình quân cho độ dịch vòng \(d\). Với \(\overline h_0=0\),
+\begin{equation}
+ P_b(\gamma)=\frac2k\sum_{d=1}^{M/2}
+       (\overline h_d-\overline h_{d-1})\,T(\phi_d\mid\gamma).
+\end{equation}
+Mỗi miền pha được tính bằng hiệu hai đuôi. Nửa phải và trái của miền đối diện cùng mang độ dịch \(M/2\). Với QPSK, \(\overline h_1=1\), \(\overline h_2=2\). Hai góc \(\pi/4\) và \(3\pi/4\) cho \(a=1\). Ghép các miền tích phân dựa trên \(\sin(\pi-t)=\sin t\) thu \(P_b=Q(\sqrt{2\gamma})\), cũng là BER có điều kiện của 4-QAM. Đó là kiểm tra cho cả hệ số đuôi một phía lẫn quy đổi \(E_b/N_0\). Đối chiếu bản in gốc \cite{bao}, ba vấn đề ký hiệu và chứng minh cần hiệu chỉnh trước khi lập trình được tổng hợp trong Bảng~\ref{p:errata}.
+
+\begin{table}[!t]
+\caption{HIỆU CHỈNH BA VẤN ĐỀ TRONG BẢN IN GỐC \cite{bao}}
+\label{p:errata}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{.22\columnwidth}p{.26\columnwidth}p{.42\columnwidth}}
+\toprule
+Vị trí ở \cite{bao} & Nội dung bản gốc & Hiệu chỉnh \& kiểm chứng định lượng \\
+\midrule
+PT.~(16), (17), (27) ($M$-QAM) & In $V_u, V_v$ với $x\in\{u,v\}$ & Đổi sang $V_{l_1}, V_{l_2}$ theo \cite{cho}; tại AWGN 4 dB, 4-QAM in ra $8{,}83\times10^{-12}$ thay vì $0{,}01250$ (MC: $0{,}01252$). \\
+PT.~(24b) ($M$-PSK) & In $\mu_L^u \propto \cos\theta_L^u$ & Đổi sang $\sin\theta_L^u$ theo \cite{chennakeshu}; bản in cho 16-PSK tổng $\sum\Prb=-0{,}877$ và $B_D=-0{,}407<0$; $\sin$ khôi phục $\sum=1$ và QPSK$\equiv$4-QAM. \\
+Phụ lục~V ($I_4$) & Đổi biến $\tan\theta$ không xét $\varphi>\pi/2$ & Tách tại $\pi/2$ và phản xạ $\theta'=\pi-\theta$ cho $\varphi=(M-1)\pi/M$; khớp \texttt{integral} $<10^{-15}$ tại $3\pi/4, 15\pi/16, 63\pi/64$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Trung bình theo ký hiệu phát}
+Phương trình \eqref{p:set} dùng SER trung bình, nhưng mỗi lần phát tất cả relay nhận cùng \(x\). Đặt \(p_i(x)=1-S_i(x)\). Với \(i\ne j\), xác suất hai relay hoạt động là \(\E_X[p_i(X)p_j(X)]\), trong khi \eqref{p:set} cho \(\E p_i\,\E p_j\). Hiệu là hiệp phương sai của hai xác suất thành công theo ký hiệu. Với PAM đối xứng, mọi relay đều dễ giải mã điểm biên hơn điểm trong. Hiệp phương sai này dương nếu hai chặng đầu hữu hạn và ký hiệu có cả hai lớp. Ngoài ra khi đích cũng giải cùng \(x\), hạt nhân Hamming cần được tính với chính \(x\).
+
+Cách điều kiện hóa giữ mỗi \(S_i(x)\) trong \eqref{p:cdf} hoặc \eqref{p:mrc}, sau đó dùng đúng \(B(x,\gamma)\) trước khi bình quân
+\begin{equation}
+ \overline P_b=\frac1M\sum_x
+      \E[B(x,\gamma_{\rm out})\mid X=x] .
+ \label{p:exactx}
+\end{equation}
+Với PSK và 4-QAM, SER chặng đầu bất biến theo ký hiệu. Vì thế hai cách lấy trung bình trùng nhau. Với QAM bậc cao và PAM nhiều mức, thí nghiệm bổ sung báo cáo cả hai đường. So sánh này giữ cố định bản vẽ chòm sao, phân bổ công suất, kênh và quyết định relay.

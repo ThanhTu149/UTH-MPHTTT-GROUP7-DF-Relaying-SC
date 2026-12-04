@@ -1,0 +1,106 @@
+\section{EXTENDED STUDIES}
+\subsection{BER-Minimizing Relay Count}
+\singleplot{ext1}{BER minimization over \(0\le N\le 8\). Left: 16-QAM curves vs. $N$. Right: optimal relay-count map across seven constellations.}{p:optimal}
+To maintain fairness with Figs.~2--5 of \cite{bao}, we select $N$ under fixed modulation order and fixed total nominal transmit power. For each pair $(M,\rho_{\rm DT})$,
+\begin{equation}
+ N^\star=\arg\min_{0\le N\le 8} \overline P_b(M,N,\rho_{\rm DT}),
+\end{equation}
+breaking exact ties in favor of smaller $N$. Sweeping six SNR levels from 5 to 30 dB across seven constellations yields Fig.~\ref{p:optimal}. The left panel plots 16-QAM BER versus $N$, while the right heatmap summarizes $N^\star$ across all configurations. For 16-QAM, $N^\star=2$ at 5 dB rises to $N^\star=7$ at 15 dB. Solving exact crossovers between $N=3$ and $N=6$ via \texttt{fzero} yields $10.71$ dB (4-PAM), $15.22$ dB (8-PAM), and $20.07$ dB (16-PAM), while 8-PAM ($N=6$) crosses below 4-PAM ($N=3$) at $27.28$ dB. Boundary values $N^\star=8$ indicate optimality only within $[0,8]$; accounting for TDMA slot overhead or circuit power would favor fewer relays.
+
+\subsection{Ideal Frame-Level Error Detection}
+\singleplot{ext2}{Semi-analytical block-fading CRC theory (curves) and Monte Carlo BER (markers) for frame lengths \(L=1,10,100\) with 16-QAM and 16-PSK.}{p:frame}
+For $L>1$, each simulated row comprises $L$ symbols experiencing a single quasi-static fading gain per link. A relay forwards the entire frame only if all $L$ symbols decode correctly; otherwise it remains silent. Conditioned on first-hop SNR $\gamma$ and independent uniform symbols,
+\begin{equation}
+ \Prb(A_i=1\mid\gamma)=[1-P_s(\gamma)]^L .
+\end{equation}
+Averaging over block fading yields $\E_\gamma[(1-P_s(\gamma))^L]$, whereas $(1-\E[P_s])^L$ corresponds to independent symbol-by-symbol fading. Because $u^L$ is convex on $[0,1]$ for $L>1$, Jensen's inequality ensures that block-faded frame success probability is no smaller than the power of the average symbol success probability, yet frame errors cluster during deep fades.
+
+In PAM and QAM, the entire $L$-symbol sequence is also shared across first-hop links. Substituting the semi-analytical block-fading frame error rate $F_i(L)=1-\E_\gamma[(1-P_s(\gamma))^L]$ directly into the product CDF \eqref{p:cdf} produces smooth analytical curves in Fig.~\ref{p:frame} that closely track the Monte Carlo markers across all $L\in\{1,10,100\}$. At $\mathrm{BER}=10^{-5}$, lengthening the frame from $L=1$ to $L=10$ and $L=100$ incurs SNR penalties of $1.8$ dB and $3.3$--$3.4$ dB for both 16-QAM and 16-PSK while preserving the asymptotic diversity order $N+1=4$. Practical CRC implementations further incur redundancy overhead, missed-detection probability, and retransmission latency not modeled here.
+
+\subsection{Impact of the Shared Transmitted Symbol}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.84\textwidth]{audit.pdf}
+\caption{Fixed-sample symbol-conditioning audit at \(N=3\). Each Monte Carlo point uses exactly 5 million symbols with \(\pm 1.96\;\mathrm{SE}\) error bars.}
+\label{p:audit}
+\end{figure*}
+In Fig.~\ref{p:audit}, 4-PAM splits into outer and inner symbol classes. Let $u=\E[Q(\sqrt{0.8\gamma_{1i}})]$ on first hop $i$: outer symbols have SER $u$, while inner symbols have SER $2u$. Across two relays with parameters $u_i,u_j$, averaging $(1-u_i)(1-u_j)$ and $(1-2u_i)(1-2u_j)$ over both equiprobable classes and subtracting the product of means yields a strictly positive activation covariance of $u_i u_j/4$. Pre-averaging $S_i$ in \eqref{p:set} omits this covariance. Even with $N=1$ (where inter-relay covariance vanishes), destination BER still correlates with the symbol class being assisted.
+
+In the exact symbol-conditioned model, outer 4-PAM points carry Hamming weights $(1,1,-1)$ and inner points carry $(2,1,0)$, retaining class-specific relay activation probabilities and destination error weights prior to outer averaging. For square 16-QAM, symbols partition into corner ($b_i=b_j=1$), edge, and interior ($b_i=b_j=2$) classes with distinct SERs despite identical $E_s=1$. Both theories are evaluated across four SNR levels at $N=3$ under identical channel gains.
+
+\begin{table}[!t]
+\caption{FIXED-SAMPLE SYMBOL-CONDITIONING AUDIT AT 15 DB ($N=3$)}
+\label{p:auditdata}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{4}{c}{BER values in units of \(10^{-4}\)}\\
+\cmidrule(lr){2-5}
+Modulation & Paper & Cond. on \(x\) & MC & SE\\
+\midrule
+4-PAM & 4.6387 & 4.9402 & 5.0600 & 0.0713\\
+16-QAM & 6.4871 & 6.7903 & 6.7985 & 0.0619\\
+\bottomrule
+\end{tabular}
+\end{table}
+At 15 dB (Table~\ref{p:auditdata}), conditioning on $x$ reduces the normalized discrepancy relative to Monte Carlo from $5.91\;\mathrm{SE}$ to $1.68\;\mathrm{SE}$ for 4-PAM and from $5.03\;\mathrm{SE}$ to $0.13\;\mathrm{SE}$ for 16-QAM. All eight symbol-conditioned theoretical values fall within the pointwise $\pm 1.96\;\mathrm{SE}$ intervals of their simulated counterparts. Across $0$--$30$ dB, the negative bias of \eqref{p:set} does not vanish at high SNR (remaining $-5.85\%$ for 4-PAM, $-3.35\%$ for 16-QAM, and $-2.91\%$ for 64-QAM at 30 dB), while remaining identically $0\%$ for vertex-transitive 4-QAM. Computing SE across independent frames preserves intra-symbol bit correlation while fixed sample sizes prevent adaptive early-stopping bias.
+
+\subsection{Optimal Relay Placement under Distance Path Loss}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.88\textwidth]{ext4_placement.pdf}
+\caption{\textbf{Left:} BER versus normalized relay position $d\in(0,1)$ for 4-QAM, $N=2$, $\alpha\in\{2,3,4\}$ at 10 dB (solid + MC) and 20 dB (dashed). \textbf{Right:} Relative error of Eq.~(1) versus $d$ for 16-QAM, $N=2$, $\alpha=3$, 15 dB (symbol-conditioned theory and 20\,000-error MC markers).}
+\label{p:ext4}
+\end{figure*}
+Consider $N$ co-located relays placed at normalized distance $d\in(0,1)$ along the $S$--$D$ line under path-loss exponent $\alpha\in\{2,3,4\}$: $\lambda_0=1$, $\lambda_{1i}=d^{-\alpha}$, and $\lambda_{2i}=(1-d)^{-\alpha}$. At high SNR ($\rho\to\infty$), $S_i\sim A d^\alpha/\rho$ and $B_D(k)\sim c_{k+1}(1-d)^{\alpha k}/\rho^{k+1}$ with $A=\int_0^\infty P_s(x)\,\mathrm dx$ and $c_K=K\int_0^\infty x^{K-1}P_b(x)\,\mathrm dx$, yielding the asymptotic end-to-end BER
+\begin{equation}
+ \overline P_b(d)\sim \rho^{-(N+1)}\sum_{k=0}^{N}\binom{N}{k}A^{N-k}c_{k+1}\,d^{\alpha(N-k)}(1-d)^{\alpha k}.
+ \label{p:ext4_asym}
+\end{equation}
+For $N=1$, minimizing \eqref{p:ext4_asym} yields the unique closed-form optimum
+\begin{equation}
+ d^* = \left[1 + \left(\frac{Ac_1}{c_2}\right)^{\!1/(\alpha-1)}\right]^{-1}.
+ \label{p:ext4_dstar}
+\end{equation}
+Because $Ac_1/c_2 < 1$ across all tested constellations ($0.303$ for 4-QAM, $0.455$ for 16-QAM, $0.369$ for 16-PSK), we universally obtain \textbf{$d^* > 0.5$}: relays should be placed closer to the destination $D$ than to the source $S$ so that the second hop $R_i\to D$ governing the SC output achieves lower error probability. Table~\ref{p:ext4_tab} confirms that \eqref{p:ext4_asym} tracks exact numerical optimization (\texttt{fminbnd}) within $0.01$ from 10 dB onward, reducing BER by up to $6.23\times$ over the midpoint $d=0.5$ (4-QAM, $N=3, \alpha=2$, 20 dB). Crucially, the right panel of Fig.~\ref{p:ext4} reveals an interaction with the shared-symbol bias of \eqref{p:set}: as relays move toward $D$, the weaker first hop amplifies symbol-class dependence on 16-QAM, driving the bias from $-0.0004\%$ ($d=0.05$) and $-2.53\%$ ($d=0.50$) to $-6.08\%$ at the optimal location $d^*=0.60$ and $-11.23\%$ near the destination ($d=0.95$, confirmed by 20\,000-error MC points).
+
+\begin{table}[!t]
+\caption{OPTIMAL RELAY POSITION $d^*$ AND BER GAIN OVER $d=0.5$ (4-QAM)}
+\label{p:ext4_tab}
+\centering
+\setlength{\tabcolsep}{4pt}
+\input{../tables/ext4_dopt_en}
+\end{table}
+
+\input{diagnostics}
+\section{CONCLUSION}
+This paper reproduced, audited, and extended the selective DF--SC relaying BER framework of Bao and Kong over Rayleigh fading channels. Three printed/proof issues ($M$-QAM $V_u,V_v$ indexing, $M$-PSK $\cos\theta_L^u$ misprint, and the $\varphi>\pi/2$ gap in $I_4$) were resolved and quantitatively audited, while the $O(N)$ product-CDF Laplace solver eliminated floating-point cancellation down to $4.49\times10^{-20}$ at 40 dB (preserving slope $6.98\approx 7$). Four extended studies established: (i) SNR-dependent optimal relay counts with exact PAM crossover thresholds; (ii) semi-analytical and simulated block-fading CRC losses of $1.8$--$3.4$ dB at $10^{-5}$ with unchanged diversity order; (iii) elimination of the persistent $2$--$6\%$ negative bias of Eq.~(1) via exact symbol conditioning; and (iv) closed-form optimal placement showing $d^*>0.5$ (up to $6.23\times$ BER reduction), where the optimal region simultaneously magnifies the Eq.~(1) bias to $-6.1\%$--$-11.2\%$. Future directions include joint power--location optimization, imperfect CSI, correlated fading, and throughput-aware relay selection.
+
+\appendices
+\section{CLOSED-FORM KERNEL FOR AN EXPONENTIAL BRANCH}
+When instantaneous SNR $\gamma$ is exponentially distributed with mean $\mu$, taking the expectation of \eqref{p:kernel} yields
+\begin{align}
+  \overline G_\beta
+  &=\frac1\pi\int_0^\beta \frac{\sin^2 t}{A+\sin^2 t}\,\mathrm dt,\qquad A=a\mu\\
+  &=\frac{\beta-r\,\operatorname{atan2}(\sin\beta,r\cos\beta)}{\pi},
+  \qquad r=\sqrt{\frac{A}{1+A}}.
+  \label{p:j}
+\end{align}
+To verify \eqref{p:j}, rewrite the integrand as $1-A/(A+\sin^2 t)$ and substitute $u=\tan t$ on $(0,\pi/2)$, yielding antiderivative $r\arctan(u/r)$, which extends continuously past $\pi/2$ via the two-argument $\operatorname{atan2}$ branch. At $\beta=\pi/2$, \eqref{p:j} simplifies to $(1-r)/2$, where rationalizing $1-r=[1+A+\sqrt{A(1+A)}]^{-1}$ eliminates catastrophic cancellation at large $A$.
+
+Substituting \eqref{p:j} with $\mu=1/\alpha_J$ into every exponential term of the SC density expansion yields closed-form expressions for all PAM, QAM, and PSK kernels. While convenient for moderate-SNR verification, alternating signs among nearly equal terms degrade precision at very low BER. Evaluating the Laplace transform directly via the non-negative product CDF in \eqref{p:sc} eliminates distribution-level cancellation while retaining exact signed Hamming weights.
+
+\section{ASYMPTOTIC DIVERSITY ORDER AT HIGH SNR}
+For any fixed $z>0$, $1-e^{-z/\mu_i}=\Theta(\rho^{-1})$ as $\rho\to\infty$. Likewise, each first-hop Rayleigh SER scales as $\Theta(\rho^{-1})$ because the single-branch transform inside \eqref{p:kernel} decays inversely with $\mu_{1i}$. Consequently, every relay factor $F_i(z)$ in \eqref{p:cdf} scales as $\Theta(\rho^{-1})$, and multiplying by the direct branch produces $F_{\rm SC}(z)=\Theta(\rho^{-(N+1)})$, holding for every finite symbol class with strictly positive mean gains.
+
+Because the $N+1$ branch SNRs are non-negative, $\max_j\gamma_j\le\sum_j\gamma_j\le(N+1)\max_j\gamma_j$. Hence the MRC outage probability is sandwiched between the SC outage probabilities evaluated at $z/(N+1)$ and $z$, both scaling as $\Theta(\rho^{-(N+1)})$. Since conditional error probabilities are exponentially upper-bounded and strictly positive on finite SNR intervals, average BER inherits the exact diversity order $N+1$. For fixed $N$, $\rho_{\rm DT}=(N+1)\rho$ shifts only the horizontal coding-gain constant, leaving the diversity order unchanged for both SC and MRC.
+
+\section{REPRODUCIBILITY PARAMETERS AND CSV SCHEMA}
+In MATLAB R2026b, add the \texttt{tests} directory to the path, execute \texttt{check\_project} to verify all analytical and simulation invariants, and run \texttt{run\_all('full')} to regenerate all CSV datasets. Scenario parameters are centralized in \texttt{experiment\_scenarios.m}, with link-gain arrays ordered as $[\lambda_0,\lambda_{11},\ldots,\lambda_{1N},\lambda_{21},\ldots,\lambda_{2N}]$. Plotting can be regenerated directly from archived CSVs, and each SNR point stores its own deterministic random seed independently of execution order.
+
+Across $F$ independent frames, let $C_f$ denote the bit errors counted over $kL$ bits in frame $f$. Setting $U_f=C_f/(kL)$ and $\widehat P_b=F^{-1}\sum_{f=1}^F U_f$, the frame-based standard error is
+\begin{equation}
+ \widehat{\mathrm{SE}}(\widehat P_b)=
+ \sqrt{\frac{\sum_{f=1}^F(U_f-\widehat P_b)^2}{F(F-1)}} .
+\end{equation}
+This estimator is exact for fixed-$F$ runs and recorded descriptively for adaptive-stopping runs alongside total bit errors, transmitted bits, and frame counts. For example, simulating $3\times 10^7$ symbols of 4-PAM at $\mathrm{BER}=10^{-7}$ yields an expected count of only 6 bit errors, illustrating why analytical evaluation extends far below the practical reach of crude Monte Carlo sampling.

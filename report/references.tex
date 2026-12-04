@@ -1,0 +1,57 @@
+% Share reference metadata. Each document numbers items by its first citation.
+\newcommand{\defineprojectref}[2]{%
+  \expandafter\def\csname projectref:#1\endcsname{\bibitem{#1}#2}}
+\newcommand{\projectref}[1]{\csname projectref:#1\endcsname}
+\defineprojectref{bao}{%
+V. N. Q. Bao and H. Y. Kong, \textquotedblleft An exact closed-form expression for bit error rate of decode-and-forward relaying using selection combining over Rayleigh fading channels,\textquotedblright\ \emph{Journal of Communications and Networks}, vol. 11, no. 5, pp. 480--488, Oct. 2009, doi: \href{https://doi.org/10.1109/JCN.2009.6388392}{10.1109/JCN.2009.6388392}.}
+\defineprojectref{laneman}{%
+J. N. Laneman, D. N. C. Tse, and G. W. Wornell, \textquotedblleft Cooperative diversity in wireless networks: Efficient protocols and outage behavior,\textquotedblright\ \emph{IEEE Transactions on Information Theory}, vol. 50, no. 12, pp. 3062--3080, Dec. 2004, doi: \href{https://doi.org/10.1109/TIT.2004.838089}{10.1109/TIT.2004.838089}.}
+\defineprojectref{nosratinia}{%
+A. Nosratinia, T. E. Hunter, and A. Hedayat, \textquotedblleft Cooperative communication in wireless networks,\textquotedblright\ \emph{IEEE Communications Magazine}, vol. 42, no. 10, pp. 74--80, Oct. 2004, doi: \href{https://doi.org/10.1109/MCOM.2004.1341264}{10.1109/MCOM.2004.1341264}.}
+\defineprojectref{hu}{%
+J. Hu and N. C. Beaulieu, \textquotedblleft Performance analysis of decode-and-forward relaying with selection combining,\textquotedblright\ \emph{IEEE Communications Letters}, vol. 11, no. 6, pp. 489--491, Jun. 2007, doi: \href{https://doi.org/10.1109/LCOMM.2007.070065}{10.1109/LCOMM.2007.070065}.}
+\defineprojectref{lee}{%
+I.-H. Lee and D. Kim, \textquotedblleft BER analysis for decode-and-forward relaying in dissimilar Rayleigh fading channels,\textquotedblright\ \emph{IEEE Communications Letters}, vol. 11, no. 1, pp. 52--54, Jan. 2007, doi: \href{https://doi.org/10.1109/LCOMM.2007.061375}{10.1109/LCOMM.2007.061375}.}
+\defineprojectref{beaulieu}{%
+N. C. Beaulieu and J. Hu, \textquotedblleft A closed-form expression for the outage probability of decode-and-forward relaying in dissimilar Rayleigh fading channels,\textquotedblright\ \emph{IEEE Communications Letters}, vol. 10, no. 12, pp. 813--815, Dec. 2006, doi: \href{https://doi.org/10.1109/LCOMM.2006.061048}{10.1109/LCOMM.2006.061048}.}
+\defineprojectref{kuhn}{%
+V. K\"uhn, \emph{Wireless Communications over MIMO Channels: Applications to CDMA and Multiple Antenna Systems}. Chichester, U.K.: John Wiley \& Sons, 2006.}
+\defineprojectref{proakis}{%
+J. G. Proakis, \emph{Digital Communications}, 4th ed. New York, NY, USA: McGraw-Hill, 2001.}
+\defineprojectref{cho}{%
+K. Cho and D. Yoon, \textquotedblleft On the general BER expression of one- and two-dimensional amplitude modulations,\textquotedblright\ \emph{IEEE Transactions on Communications}, vol. 50, no. 7, pp. 1074--1080, Jul. 2002, doi: \href{https://doi.org/10.1109/TCOMM.2002.800818}{10.1109/TCOMM.2002.800818}.}
+\defineprojectref{craig}{%
+J. W. Craig, \textquotedblleft A new, simple, and exact result for calculating the probability of error for two-dimensional signal constellations,\textquotedblright\ in \emph{Proc. IEEE MILCOM}, Nov. 1991, pp. 571--575, doi: \href{https://doi.org/10.1109/MILCOM.1991.258319}{10.1109/MILCOM.1991.258319}.}
+\defineprojectref{simon}{%
+M. K. Simon and M.-S. Alouini, \emph{Digital Communication over Fading Channels}, 2nd ed. Hoboken, NJ, USA: John Wiley \& Sons, 2005.}
+\defineprojectref{chennakeshu}{%
+S. Chennakeshu and J. B. Anderson, \textquotedblleft Error rates for Rayleigh fading multichannel reception of MPSK signals,\textquotedblright\ \emph{IEEE Transactions on Communications}, vol. 43, no. 2/3/4, pp. 338--346, Feb.--Apr. 1995, doi: \href{https://doi.org/10.1109/26.380052}{10.1109/26.380052}.}
+\begin{thebibliography}{12}
+\ifdefined\IEEEtriggeratref
+  \projectref{laneman}
+  \projectref{nosratinia}
+  \projectref{kuhn}
+  \projectref{bao}
+  \projectref{hu}
+  \projectref{lee}
+  \projectref{beaulieu}
+  \projectref{proakis}
+  \projectref{cho}
+  \projectref{craig}
+  \projectref{simon}
+  \projectref{chennakeshu}
+\else
+  \projectref{bao}
+  \projectref{laneman}
+  \projectref{nosratinia}
+  \projectref{hu}
+  \projectref{lee}
+  \projectref{beaulieu}
+  \projectref{kuhn}
+  \projectref{proakis}
+  \projectref{cho}
+  \projectref{craig}
+  \projectref{simon}
+  \projectref{chennakeshu}
+\fi
+\end{thebibliography}
