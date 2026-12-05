@@ -11,7 +11,7 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
 \usepackage[unicode,hidelinks]{hyperref}
-\graphicspath{{../results/figures/}}
+\graphicspath{{./}{../results/figures/}}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5.5pt}
@@ -73,49 +73,62 @@
     ($(current page.north west)+(16mm,-16mm)$) rectangle
     ($(current page.south east)+(-16mm,16mm)$);
   \draw[line width=0.5pt]
-    ($(current page.north west)+(18.5mm,-18.5mm)$) rectangle
-    ($(current page.south east)+(-18.5mm,18.5mm)$);
+    ($(current page.north west)+(18mm,-18mm)$) rectangle
+    ($(current page.south east)+(-18mm,18mm)$);
 \end{tikzpicture}
+\noindent\hspace*{-1.5mm}\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\textwidth}
 \centering
-\vspace*{5mm}
-{\large\bfseries TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI TP. HỒ CHÍ MINH\par}
-{\normalsize\bfseries VIỆN ĐÀO TẠO CHẤT LƯỢNG CAO\par}
+\vspace*{6mm}
+{\fontsize{13}{18}\selectfont\bfseries
+TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI TP. HỒ CHÍ MINH\\
+VIỆN ĐÀO TẠO CHẤT LƯỢNG CAO\par}
 \vspace{3mm}
-\rule{0.44\textwidth}{0.6pt}\par
-\vspace{9mm}
-{\large HỌC PHẦN: MÔ PHỎNG HỆ THỐNG TRUYỀN THÔNG\par}
-{\normalsize MÃ HỌC PHẦN: 012012500803\par}
+\rule{0.42\textwidth}{0.5pt}\par
+\vspace{8mm}
+\includegraphics[width=10.8cm]{uth_shape_logo.png}\par
 \vspace{10mm}
-{\Large\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+{\fontsize{15}{19}\selectfont\bfseries BÁO CÁO BÀI TẬP LỚN\par}
 \vspace{6mm}
-{\LARGE\bfseries\linespread{1.22}\selectfont Biểu thức dạng đóng chính xác\\
-cho tỷ lệ lỗi bit của hệ thống chuyển tiếp\\
-Decode-and-Forward dùng kết hợp chọn lọc\\
-trên kênh fading Rayleigh\par}
-\vspace{5mm}
-{\normalsize\itshape (An Exact Closed-Form Expression for Bit Error Rate of Decode-and-Forward\\
-Relaying Using Selection Combining over Rayleigh Fading Channels)\\[2pt]
-Tái hiện, hiệu chỉnh, phân tích độ ổn định số và mở rộng bài báo Bao \& Kong (JCN 2009)\\
-DOI: 10.1109/JCN.2009.6388392 --- bằng MATLAB R2026b\par}
+{\fontsize{14.5}{20}\selectfont\bfseries
+Tên đề tài: BIỂU THỨC DẠNG ĐÓNG CHÍNH XÁC\\
+CHO TỶ LỆ LỖI BIT CỦA CHUYỂN TIẾP\\
+GIẢI MÃ-VÀ-CHUYỂN TIẾP DÙNG KẾT HỢP CHỌN LỌC\\
+TRÊN KÊNH FADING RAYLEIGH\par}
+\vspace{4mm}
+{\fontsize{11}{15}\selectfont\bfseries
+(AN EXACT CLOSED-FORM EXPRESSION FOR BIT ERROR RATE\\
+OF DECODE-AND-FORWARD RELAYING USING SELECTION COMBINING\\
+OVER RAYLEIGH FADING CHANNELS)\par}
 \vspace{10mm}
-{\large\bfseries Giảng viên hướng dẫn: Võ Tấn Sang\par}
-\vspace{7mm}
-{\large\bfseries Sinh viên thực hiện --- Nhóm 7\par}
-\vspace{3mm}
-\begin{tabular}{clcc}
-\toprule
-STT & Họ và tên & MSSV & Mức độ hoàn thành \\
-\midrule
-1 & Trần Phú Thiên & 051206005184 & 100/100 \\
-2 & Lê Thanh Tú & 049206004778 & 100/100 \\
-3 & Nguyễn Đình Minh Nhựt & 075206016135 & 100/100 \\
-4 & \textbf{Lê Thị Thương (Nhóm trưởng)} & \textbf{051306014319} & 100/100 \\
-5 & Bùi Đình Bảo & 066206006907 & 100/100 \\
-\bottomrule
+\begin{flushleft}
+\hspace*{16mm}\begin{tabular}{@{}p{3.6cm}l@{}}
+\textbf{MÔN HỌC} & : Mô Phỏng Hệ Thống Truyền Thông \\[4pt]
+\textbf{MÃ HP} & : 012012500803 \\[4pt]
+\textbf{GVHD} & : Võ Tấn Sang \\[4pt]
+\textbf{SV THỰC HIỆN} & : Nhóm 7 \\
 \end{tabular}
+\end{flushleft}
+\vspace{6mm}
+{\renewcommand{\arraystretch}{1.48}%
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.0cm}|>{\centering\arraybackslash}p{3.2cm}|>{\centering\arraybackslash}p{3.9cm}|}
+\hline
+\textbf{Họ và tên} & \textbf{Mã số SV} & \textbf{Mức độ hoàn thành} \\
+\hline
+Trần Phú Thiên & 051206005184 & 100/100 \\
+\hline
+Lê Thanh Tú & 049206004778 & 100/100 \\
+\hline
+Nguyễn Đình Minh Nhựt & 075206016135 & 100/100 \\
+\hline
+Lê Thị Thương (Nhóm trưởng) & 051306014319 & 100/100 \\
+\hline
+Bùi Đình Bảo & 066206006907 & 100/100 \\
+\hline
+\end{tabular}}
 \vfill
-{\large TP. Hồ Chí Minh, tháng 12 năm 2026\par}
-\vspace*{3mm}
+{\fontsize{12}{15}\selectfont\bfseries TP. Hồ Chí Minh, tháng 12 năm 2026\par}
+\vspace*{5mm}
+\end{minipage}
 \end{titlepage}
 
 % ========================== FRONTMATTER ==========================
